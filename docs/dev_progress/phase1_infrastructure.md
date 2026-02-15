@@ -53,7 +53,7 @@
 
 ## 任务 1.2: 配置 TypeScript 和构建工具
 
-**状态**: 待开发
+**状态**: 已验收
 **预计工作量**: 小
 **依赖**: 任务 1.1
 
@@ -75,12 +75,31 @@
 
 **开发记录**:
 ```
-开始时间:
-完成时间:
-完成说明:
+开始时间: 2026-02-15 22:45
+完成时间: 2026-02-15 22:50
+完成说明: 已完成 TypeScript 和构建工具的配置,包括:
+- 创建 tsconfig.json,配置 TypeScript 编译选项
+- 安装所有必要的开发依赖 (typescript, @types/vscode, @types/node, esbuild 等)
+- 创建 esbuild.js 构建脚本,支持开发和生产模式
+- 配置 ESLint 和 Prettier 代码规范工具
+- 更新 package.json 中的构建脚本
+- 测试构建流程,成功生成 out/extension.js
 相关文件:
+- tsconfig.json
+- esbuild.js
+- eslint.config.mjs
+- .prettierrc
+- .prettierignore
+- package.json (更新 scripts 和 devDependencies)
+- src/extension.ts (测试文件)
 
-验收时间:
+验收时间: 2026-02-15 22:52
+验收结果: 通过
+验收说明: 所有验收标准均已满足:
+- TypeScript 配置正确,类型检查通过
+- 构建脚本正常运行,成功生成输出文件
+- Node.js 版本 v20.19.6,满足 >= 16.0.0 的要求
+- ESLint 和 Prettier 配置完整
 ```
 
 详细记录见: [开发记录](../development_records/task_1.2.md) | [验收记录](../acceptance_records/task_1.2.md)
