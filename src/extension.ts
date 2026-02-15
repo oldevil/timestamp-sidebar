@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { SidebarProvider } from './sidebarProvider';
 
 /**
  * 插件激活函数
@@ -10,11 +11,14 @@ export function activate(context: vscode.ExtensionContext) {
 
   console.log('Timestamp Sidebar extension is now active!');
 
-  // TODO: 在任务 1.4 中注册侧边栏视图提供者
-  // const sidebarProvider = new SidebarProvider(context.extensionUri);
-  // context.subscriptions.push(
-  //   vscode.window.registerWebviewViewProvider('timestamp-sidebar', sidebarProvider)
-  // );
+  // 创建并注册侧边栏视图提供者
+  const sidebarProvider = new SidebarProvider(context.extensionUri);
+  context.subscriptions.push(
+    vscode.window.registerWebviewViewProvider(
+      'timestamp-sidebar',
+      sidebarProvider
+    )
+  );
 
   const activationTime = Date.now() - startTime;
   console.log(`Timestamp Sidebar activated in ${activationTime}ms`);
