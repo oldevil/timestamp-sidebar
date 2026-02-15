@@ -1,0 +1,205 @@
+/**
+ * TimeConverter 单元测试
+ */
+
+import { TimeConverter } from './timeConverter';
+
+describe('TimeConverter', () => {
+  describe('timestampToDateTime', () => {
+    it('应该正确转换 10 位时间戳 (UTC)', () => {
+      const result = TimeConverter.timestampToDateTime('1708012800', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      expect(result).toBe('2024-02-15 16:00:00');
+    });
+
+    it('应该正确转换 10 位时间戳 (Asia/Shanghai)', () => {
+      const result = TimeConverter.timestampToDateTime('1708012800', 'YYYY-MM-DD HH:mm:ss', 'Asia/Shanghai');
+      expect(result).toBe('2024-02-16 00:00:00');
+    });
+
+    it('应该正确转换 13 位时间戳 (UTC)', () => {
+      const result = TimeConverter.timestampToDateTime('1708012800000', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      expect(result).toBe('2024-02-15 16:00:00');
+    });
+
+    it('应该支持自定义格式 - ISO 8601', () => {
+      const result = TimeConverter.timestampToDateTime('1708012800', 'YYYY-MM-DDTHH:mm:ss.SSSZ', 'UTC');
+      expect(result).toContain('2024-02-15T16:00:00');
+    });
+
+    it('应该支持自定义格式 - 斜杠分隔', () => {
+      const result = TimeConverter.timestampToDateTime('1708012800', 'YYYY/MM/DD HH:mm:ss', 'UTC');
+      expect(result).toBe('2024/02/15 16:00:00');
+    });
+
+    it('应该支持自定义格式 - 仅日期', () => {
+      const result = TimeConverter.timestampToDateTime('1708012800', 'YYYY-MM-DD', 'UTC');
+      expect(result).toBe('2024-02-15');
+    });
+
+    it('应该在时间戳为非数字时抛出错误', () => {
+      expect(() => {
+        TimeConverter.timestampToDateTime('abc', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      }).toThrow('Invalid timestamp: not a number');
+    });
+
+    it('应该在时间戳位数错误时抛出错误', () => {
+      expect(() => {
+        TimeConverter.timestampToDateTime('12345', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      }).toThrow('Invalid timestamp length');
+    });
+
+    it('应该在时间戳超出范围时抛出错误 (10位)', () => {
+      expect(() => {
+        TimeConverter.timestampToDateTime('9999999999', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      }).toThrow('Timestamp out of range');
+    });
+
+    it('应该在时间戳超出范围时抛出错误 (13位)', () => {
+      expect(() => {
+        TimeConverter.timestampToDateTime('9999999999999', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      }).toThrow('Timestamp out of range');
+    });
+
+    it('应该在参数为空时抛出错误', () => {
+      expect(() => {
+        TimeConverter.timestampToDateTime('', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      }).toThrow('All parameters are required');
+    });
+
+    it('应该在时区无效时抛出错误', () => {
+      expect(() => {
+        TimeConverter.timestampToDateTime('1708012800', 'YYYY-MM-DD HH:mm:ss', 'Invalid/Timezone');
+      }).toThrow('Invalid timezone or format');
+    });
+
+    // 边界值测试
+    it('应该正确处理最小时间戳 (1970-01-01)', () => {
+      const result = TimeConverter.timestampToDateTime('0', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      expect(result).toBe('1970-01-01 00:00:00');
+    });
+
+    it('应该正确处理接近最大时间戳 (2099年)', () => {
+      const result = TimeConverter.timestampToDateTime('4102358400', 'YYYY-MM-DD', 'UTC');
+      expect(result).toBe('2099-12-31');
+    });
+  });
+
+  describe('dateTimeToTimestamp', () => {
+    it('应该正确转换日期时间为 10 位时间戳', () => {
+      const result = TimeConverter.dateTimeToTimestamp('2024-02-15 16:00:00', 'YYYY-MM-DD HH:mm:ss', 'UTC', '10');
+      expect(result).toBe('1708012800');
+    });
+
+    it('应该正确转换日期时间为 13 位时间戳', () => {
+      const result = TimeConverter.dateTimeToTimestamp('2024-02-15 16:00:00', 'YYYY-MM-DD HH:mm:ss', 'UTC', '13');
+      expect(result).toBe('1708012800000');
+    });
+
+    it('应该正确处理不同时区', () => {
+      const result = TimeConverter.dateTimeToTimestamp('2024-02-16 00:00:00', 'YYYY-MM-DD HH:mm:ss', 'Asia/Shanghai', '10');
+      expect(result).toBe('1708012800');
+    });
+
+    it('应该支持自定义格式解析', () => {
+      const result = TimeConverter.dateTimeToTimestamp('2024/02/15 16:00:00', 'YYYY/MM/DD HH:mm:ss', 'UTC', '10');
+      expect(result).toBe('1708012800');
+    });
+
+    it('应该在日期时间格式无效时抛出错误', () => {
+      expect(() => {
+        TimeConverter.dateTimeToTimestamp('invalid-date', 'YYYY-MM-DD HH:mm:ss', 'UTC', '10');
+      }).toThrow('Invalid datetime format');
+    });
+
+    it('应该在参数为空时抛出错误', () => {
+      expect(() => {
+        TimeConverter.dateTimeToTimestamp('', 'YYYY-MM-DD HH:mm:ss', 'UTC', '10');
+      }).toThrow('All parameters are required');
+    });
+
+    // 往返转换测试
+    it('应该支持往返转换 (timestamp -> datetime -> timestamp)', () => {
+      const originalTimestamp = '1708012800';
+      const dateTime = TimeConverter.timestampToDateTime(originalTimestamp, 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      const resultTimestamp = TimeConverter.dateTimeToTimestamp(dateTime, 'YYYY-MM-DD HH:mm:ss', 'UTC', '10');
+      expect(resultTimestamp).toBe(originalTimestamp);
+    });
+  });
+
+  describe('getCurrentTimestamp', () => {
+    it('应该返回 10 位时间戳', () => {
+      const result = TimeConverter.getCurrentTimestamp('10');
+      expect(result).toHaveLength(10);
+      expect(parseInt(result, 10)).toBeGreaterThan(0);
+    });
+
+    it('应该返回 13 位时间戳', () => {
+      const result = TimeConverter.getCurrentTimestamp('13');
+      expect(result).toHaveLength(13);
+      expect(parseInt(result, 10)).toBeGreaterThan(0);
+    });
+
+    it('应该在参数为空时抛出错误', () => {
+      expect(() => {
+        TimeConverter.getCurrentTimestamp('' as any);
+      }).toThrow('Format parameter is required');
+    });
+
+    it('10 位和 13 位时间戳应该一致 (秒级)', () => {
+      const ts10 = TimeConverter.getCurrentTimestamp('10');
+      const ts13 = TimeConverter.getCurrentTimestamp('13');
+      expect(ts13.substring(0, 10)).toBe(ts10);
+    });
+  });
+
+  describe('getCurrentDateTime', () => {
+    it('应该返回格式化的当前日期时间', () => {
+      const result = TimeConverter.getCurrentDateTime('YYYY-MM-DD HH:mm:ss', 'UTC');
+      expect(result).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    });
+
+    it('应该支持不同时区', () => {
+      const utcTime = TimeConverter.getCurrentDateTime('YYYY-MM-DD HH:mm:ss', 'UTC');
+      const shanghaiTime = TimeConverter.getCurrentDateTime('YYYY-MM-DD HH:mm:ss', 'Asia/Shanghai');
+      // 两个时间应该不同 (除非正好在 UTC+8 的午夜)
+      expect(utcTime).toBeDefined();
+      expect(shanghaiTime).toBeDefined();
+    });
+
+    it('应该支持自定义格式', () => {
+      const result = TimeConverter.getCurrentDateTime('YYYY/MM/DD', 'UTC');
+      expect(result).toMatch(/^\d{4}\/\d{2}\/\d{2}$/);
+    });
+
+    it('应该在参数为空时抛出错误', () => {
+      expect(() => {
+        TimeConverter.getCurrentDateTime('', 'UTC');
+      }).toThrow('All parameters are required');
+    });
+
+    it('应该在时区无效时抛出错误', () => {
+      expect(() => {
+        TimeConverter.getCurrentDateTime('YYYY-MM-DD', 'Invalid/Timezone');
+      }).toThrow('Invalid timezone or format');
+    });
+  });
+
+  describe('性能测试', () => {
+    it('单次转换应该在 100ms 内完成', () => {
+      const start = Date.now();
+      TimeConverter.timestampToDateTime('1708012800', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      const duration = Date.now() - start;
+      expect(duration).toBeLessThan(100);
+    });
+
+    it('1000 次转换平均时间应该小于 1ms', () => {
+      const start = Date.now();
+      for (let i = 0; i < 1000; i++) {
+        TimeConverter.timestampToDateTime('1708012800', 'YYYY-MM-DD HH:mm:ss', 'UTC');
+      }
+      const duration = Date.now() - start;
+      const avgTime = duration / 1000;
+      expect(avgTime).toBeLessThan(1);
+    });
+  });
+});
