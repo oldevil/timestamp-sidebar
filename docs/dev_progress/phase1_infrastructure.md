@@ -1,0 +1,155 @@
+# Phase 1: 基础架构
+
+> 最后更新: 2026-02-15
+
+---
+
+## 任务 1.1: 创建插件项目结构
+
+**状态**: 待开发
+**预计工作量**: 小
+**依赖**: 无
+
+**任务描述**:
+- 使用 `yo code` 或手动创建 VSCode 插件项目
+- 创建必要的目录结构:
+  - `src/` - 源代码目录
+  - `src/webview/` - Webview 相关文件
+  - `src/converter/` - 转换器模块
+  - `src/config/` - 配置模块
+  - `src/utils/` - 工具函数
+- 创建 `package.json` 配置文件
+- 创建 `.gitignore` 文件
+- 初始化 git 仓库
+
+**验收标准**:
+- 项目目录结构符合 spec 4.1 节的设计
+- `package.json` 包含基本的插件元信息
+- 可以在 VSCode 中识别为插件项目
+
+**开发记录**:
+```
+开始时间:
+完成时间:
+完成说明:
+相关文件:
+
+验收时间:
+```
+
+详细记录见: [开发记录](../development_records/task_1.1.md) | [验收记录](../acceptance_records/task_1.1.md)
+
+---
+
+## 任务 1.2: 配置 TypeScript 和构建工具
+
+**状态**: 待开发
+**预计工作量**: 小
+**依赖**: 任务 1.1
+
+**任务描述**:
+- 配置 `tsconfig.json`,设置 TypeScript 编译选项
+- 安装必要的开发依赖:
+  - `typescript`
+  - `@types/vscode`
+  - `@types/node`
+  - `esbuild` 或 `webpack` (构建工具)
+- 配置构建脚本
+- 配置 ESLint 和 Prettier (可选)
+- 测试构建流程
+
+**验收标准**:
+- TypeScript 配置正确,可以编译代码
+- 构建脚本可以正常运行
+- 符合 spec 5.2 节的兼容性要求 (Node.js >= 16.0.0)
+
+**开发记录**:
+```
+开始时间:
+完成时间:
+完成说明:
+相关文件:
+
+验收时间:
+```
+
+详细记录见: [开发记录](../development_records/task_1.2.md) | [验收记录](../acceptance_records/task_1.2.md)
+
+---
+
+## 任务 1.3: 实现插件入口和激活
+
+**状态**: 待开发
+**预计工作量**: 小
+**依赖**: 任务 1.2
+
+**任务描述**:
+- 创建 `src/extension.ts` 作为插件入口
+- 实现 `activate()` 函数
+- 实现 `deactivate()` 函数
+- 在 `package.json` 中配置激活事件:
+  - `onView:timestamp-sidebar` - 打开侧边栏时激活
+- 配置插件的基本信息:
+  - 名称、描述、版本
+  - 发布者信息
+  - 图标和主题色
+- 测试插件可以正常激活
+
+**验收标准**:
+- 插件可以在 VSCode 中加载和激活
+- 激活时间 < 200ms (符合 spec 5.1 节性能要求)
+- 控制台无错误信息
+
+**开发记录**:
+```
+开始时间:
+完成时间:
+完成说明:
+相关文件:
+
+验收时间:
+```
+
+详细记录见: [开发记录](../development_records/task_1.3.md) | [验收记录](../acceptance_records/task_1.3.md)
+
+---
+
+## 任务 1.4: 实现侧边栏注册和 Webview 基础框架
+
+**状态**: 待开发
+**预计工作量**: 中等
+**依赖**: 任务 1.3
+
+**任务描述**:
+- 创建 `src/sidebarProvider.ts`
+- 实现 `WebviewViewProvider` 接口
+- 注册侧边栏视图到 VSCode
+- 在 `package.json` 中配置侧边栏:
+  - 添加 `viewsContainers` 配置
+  - 添加 `views` 配置
+  - 设置图标和标题
+- 创建基础的 Webview HTML 模板
+- 实现 Extension 与 Webview 的消息通信框架
+- 测试侧边栏可以正常显示
+
+**验收标准**:
+- 侧边栏可以在 VSCode 中显示
+- Webview 可以加载并显示基本内容
+- Extension 与 Webview 可以互相发送消息
+- Webview 初始化时间 < 500ms (符合 spec 5.1 节性能要求)
+- 符合 spec 2.2 节的系统架构设计
+- 符合 spec 4.4 节的通信协议设计
+
+**开发记录**:
+```
+开始时间:
+完成时间:
+完成说明:
+相关文件:
+
+验收时间:
+```
+
+详细记录见: [开发记录](../development_records/task_1.4.md) | [验收记录](../acceptance_records/task_1.4.md)
+
+---
