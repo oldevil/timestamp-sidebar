@@ -5,6 +5,7 @@
 
 import dayjs from '../utils/dayjsConfig';
 import { TIMESTAMP_RANGES } from '../constants/timeConstants';
+import { getLocalTimezone } from '../utils/timezoneUtils';
 
 /**
  * 时间转换器类
@@ -143,5 +144,13 @@ export class TimeConverter {
     } catch (error) {
       throw new Error(`Invalid timezone or format: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+
+  /**
+   * 获取系统本地时区
+   * @returns 系统本地时区字符串 (如 'Asia/Shanghai', 'America/New_York')
+   */
+  public static getLocalTimezone(): string {
+    return getLocalTimezone();
   }
 }
