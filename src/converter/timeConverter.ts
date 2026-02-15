@@ -4,12 +4,7 @@
  */
 
 import dayjs from '../utils/dayjsConfig';
-
-// 定义合理的时间戳范围 (1970-2100)
-const MIN_TIMESTAMP_10 = 0;           // 1970-01-01 00:00:00
-const MAX_TIMESTAMP_10 = 4102444800;  // 2100-01-01 00:00:00
-const MIN_TIMESTAMP_13 = 0;
-const MAX_TIMESTAMP_13 = 4102444800000;
+import { TIMESTAMP_RANGES } from '../constants/timeConstants';
 
 /**
  * 时间转换器类
@@ -48,13 +43,13 @@ export class TimeConverter {
     let dayjsObj;
     if (timestamp.length === 10) {
       // 10 位时间戳(秒级)
-      if (ts < MIN_TIMESTAMP_10 || ts > MAX_TIMESTAMP_10) {
+      if (ts < TIMESTAMP_RANGES.MIN_10 || ts > TIMESTAMP_RANGES.MAX_10) {
         throw new Error(`Timestamp out of range (1970-2100): ${ts}`);
       }
       dayjsObj = dayjs.unix(ts);
     } else if (timestamp.length === 13) {
       // 13 位时间戳(毫秒级)
-      if (ts < MIN_TIMESTAMP_13 || ts > MAX_TIMESTAMP_13) {
+      if (ts < TIMESTAMP_RANGES.MIN_13 || ts > TIMESTAMP_RANGES.MAX_13) {
         throw new Error(`Timestamp out of range (1970-2100): ${ts}`);
       }
       dayjsObj = dayjs(ts);
