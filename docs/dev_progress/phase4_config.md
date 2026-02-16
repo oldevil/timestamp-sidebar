@@ -6,7 +6,7 @@
 
 ## 任务 4.1: 实现配置存储模块
 
-**状态**: 待开发
+**状态**: 已验收
 **预计工作量**: 中等
 **依赖**: 任务 1.3
 
@@ -30,12 +30,13 @@
 
 **开发记录**:
 ```
-开始时间:
-完成时间:
-完成说明:
+开始时间: 2026-02-17 01:08
+完成时间: 2026-02-17 01:09
+完成说明: 成功实现配置存储模块,包括 UserConfig 和 TimezoneInfo 接口定义,ConfigStorage 类及其所有方法。使用 VSCode ExtensionContext 的 globalState 存储配置,提供默认配置和预设格式列表、时区列表。所有实现符合 spec 4.2.1 和 4.3.3 节的要求。
 相关文件:
+- /Users/rico/VSCodeProjects/timestamp-sidebar/src/config/storage.ts
 
-验收时间:
+验收时间: 2026-02-17 01:09
 ```
 
 详细记录见: [开发记录](../development_records/task_4.1.md) | [验收记录](../acceptance_records/task_4.1.md)
