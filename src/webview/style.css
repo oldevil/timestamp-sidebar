@@ -1,0 +1,189 @@
+/**
+ * Timestamp Sidebar - Webview 样式
+ *
+ * 样式规范:
+ * - 使用 VSCode 主题变量,适配浅色和深色主题
+ * - 组件间距: 12px
+ * - 输入框内边距: 8px
+ * - 按钮内边距: 6px 12px
+ * - 时间戳和日期时间使用等宽字体
+ */
+
+/* 全局样式重置 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 主体样式 */
+body {
+  padding: 16px;
+  color: var(--vscode-foreground);
+  background-color: var(--vscode-sideBar-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+
+/* 容器布局 */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 标题区域 */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* 区块样式 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 区块标签 */
+.section-label {
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+  font-weight: 500;
+}
+
+/* 输入组 */
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 输入包装器 */
+.input-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+/* 输入框和选择器通用样式 */
+input[type="text"],
+select {
+  width: 100%;
+  padding: 8px;
+  background-color: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 2px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  outline: none;
+}
+
+/* 输入框和选择器聚焦状态 */
+input[type="text"]:focus,
+select:focus {
+  border-color: var(--vscode-focusBorder);
+}
+
+/* 输入框错误状态 */
+input[type="text"].error {
+  border-color: var(--vscode-inputValidation-errorBorder);
+  background-color: var(--vscode-inputValidation-errorBackground);
+}
+
+/* 选择器特殊样式 */
+select {
+  cursor: pointer;
+  font-family: var(--vscode-font-family);
+}
+
+/* 按钮通用样式 */
+button {
+  padding: 6px 12px;
+  background-color: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background-color 0.1s;
+}
+
+/* 按钮悬停状态 */
+button:hover {
+  background-color: var(--vscode-button-hoverBackground);
+}
+
+/* 按钮激活状态 */
+button:active {
+  background-color: var(--vscode-button-hoverBackground);
+  opacity: 0.9;
+}
+
+/* 次要按钮样式 */
+button.secondary {
+  background-color: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+
+/* 次要按钮悬停状态 */
+button.secondary:hover {
+  background-color: var(--vscode-button-secondaryHoverBackground);
+}
+
+/* 复制按钮样式 */
+.copy-btn {
+  min-width: 32px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+/* 格式切换按钮组 */
+.format-toggle {
+  display: flex;
+  gap: 4px;
+}
+
+/* 格式切换按钮 */
+.format-toggle button {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* 格式切换按钮激活状态 */
+.format-toggle button.active {
+  background-color: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+/* 格式切换按钮非激活状态 */
+.format-toggle button:not(.active) {
+  background-color: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+
+/* 分隔线 */
+.divider {
+  height: 1px;
+  background-color: var(--vscode-panel-border);
+  margin: 4px 0;
+}
+
+/* 错误消息 */
+.error-message {
+  font-size: 11px;
+  color: var(--vscode-errorForeground);
+  margin-top: 4px;
+  display: none;
+}
+
+/* 错误消息显示状态 */
+.error-message.show {
+  display: block;
+}

@@ -132,168 +132,20 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
    */
   private _getHtmlForWebview(webview: vscode.Webview): string {
     const nonce = this._getNonce();
+
+    // 获取 CSS 文件的 URI
+    const styleUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this._extensionUri, 'src', 'webview', 'style.css')
+    );
+
     return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
   <title>Timestamp Sidebar</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      padding: 16px;
-      color: var(--vscode-foreground);
-      background-color: var(--vscode-sideBar-background);
-      font-family: var(--vscode-font-family);
-      font-size: var(--vscode-font-size);
-    }
-
-    .container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .section {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .section-label {
-      font-size: 12px;
-      color: var(--vscode-descriptionForeground);
-      font-weight: 500;
-    }
-
-    .input-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .input-wrapper {
-      flex: 1;
-      position: relative;
-    }
-
-    input[type="text"],
-    select {
-      width: 100%;
-      padding: 8px;
-      background-color: var(--vscode-input-background);
-      color: var(--vscode-input-foreground);
-      border: 1px solid var(--vscode-input-border);
-      border-radius: 2px;
-      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-      font-size: 13px;
-      outline: none;
-    }
-
-    input[type="text"]:focus,
-    select:focus {
-      border-color: var(--vscode-focusBorder);
-    }
-
-    input[type="text"].error {
-      border-color: var(--vscode-inputValidation-errorBorder);
-      background-color: var(--vscode-inputValidation-errorBackground);
-    }
-
-    select {
-      cursor: pointer;
-      font-family: var(--vscode-font-family);
-    }
-
-    button {
-      padding: 6px 12px;
-      background-color: var(--vscode-button-background);
-      color: var(--vscode-button-foreground);
-      border: none;
-      border-radius: 2px;
-      cursor: pointer;
-      font-size: 12px;
-      white-space: nowrap;
-      transition: background-color 0.1s;
-    }
-
-    button:hover {
-      background-color: var(--vscode-button-hoverBackground);
-    }
-
-    button:active {
-      background-color: var(--vscode-button-hoverBackground);
-      opacity: 0.9;
-    }
-
-    button.secondary {
-      background-color: var(--vscode-button-secondaryBackground);
-      color: var(--vscode-button-secondaryForeground);
-    }
-
-    button.secondary:hover {
-      background-color: var(--vscode-button-secondaryHoverBackground);
-    }
-
-    .copy-btn {
-      min-width: 32px;
-      padding: 6px 8px;
-      font-size: 14px;
-    }
-
-    .format-toggle {
-      display: flex;
-      gap: 4px;
-    }
-
-    .format-toggle button {
-      flex: 1;
-      padding: 4px 8px;
-      font-size: 11px;
-    }
-
-    .format-toggle button.active {
-      background-color: var(--vscode-button-background);
-      color: var(--vscode-button-foreground);
-    }
-
-    .format-toggle button:not(.active) {
-      background-color: var(--vscode-button-secondaryBackground);
-      color: var(--vscode-button-secondaryForeground);
-    }
-
-    .divider {
-      height: 1px;
-      background-color: var(--vscode-panel-border);
-      margin: 4px 0;
-    }
-
-    .error-message {
-      font-size: 11px;
-      color: var(--vscode-errorForeground);
-      margin-top: 4px;
-      display: none;
-    }
-
-    .error-message.show {
-      display: block;
-    }
-  </style>
+  <link rel="stylesheet" href="${styleUri}">
 </head>
 <body>
   <div class="container">
