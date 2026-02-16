@@ -5,6 +5,7 @@ import {
 } from './types/messages';
 import { TimeConverter } from './converter/timeConverter';
 import { Validator } from './utils/validator';
+import { ConfigStorage } from './config/storage';
 
 /**
  * 侧边栏视图提供者
@@ -13,8 +14,14 @@ import { Validator } from './utils/validator';
 export class SidebarProvider implements vscode.WebviewViewProvider {
   private _view?: vscode.WebviewView;
   private _disposables: vscode.Disposable[] = [];
+  private _configStorage: ConfigStorage;
 
-  constructor(private readonly _extensionUri: vscode.Uri) {}
+  constructor(
+    private readonly _extensionUri: vscode.Uri,
+    private readonly _context: vscode.ExtensionContext
+  ) {
+    this._configStorage = new ConfigStorage(_context);
+  }
 
   /**
    * 解析 Webview 视图
@@ -69,22 +76,24 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
   private _handleMessage(message: WebviewMessage) {
     switch (message.type) {
       case 'getConfig':
-        // TODO: 在任务 4.1 中实现配置加载
-        console.log('Received getConfig message');
+        // 读取配置并发送到 Webview
+        const config = this._configStorage.getConfig();
         this._sendMessage({
           type: 'configLoaded',
-          config: {
-            timestampFormat: '10',
-            dateTimeFormat: 'YYYY-MM-DD HH:mm:ss',
-            timezone: 'Asia/Shanghai',
-            customFormats: [],
-          },
+          config: config,
         });
         break;
 
       case 'saveConfig':
-        // TODO: 在任务 4.4 中实现配置保存
-        console.log('Received saveConfig message:', message.config);
+        // 保存配置到存储
+        this._configStorage.saveConfig(message.config).then(
+          () => {
+            console.log('Config saved successfully:', message.config);
+          },
+          (error) => {
+            console.error('Failed to save config:', error);
+          }
+        );
         break;
 
       case 'copyToClipboard':

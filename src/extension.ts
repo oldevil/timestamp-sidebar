@@ -12,7 +12,7 @@ export function activate(context: vscode.ExtensionContext) {
   console.log('Timestamp Sidebar extension is now active!');
 
   // 创建并注册侧边栏视图提供者
-  const sidebarProvider = new SidebarProvider(context.extensionUri);
+  const sidebarProvider = new SidebarProvider(context.extensionUri, context);
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
       'timestamp-sidebar',

@@ -169,6 +169,16 @@ function reconvertDatetime() {
 }
 
 /**
+ * 保存配置到 Extension
+ */
+function saveConfig() {
+  vscode.postMessage({
+    type: 'saveConfig',
+    config: currentConfig
+  });
+}
+
+/**
  * 初始化事件监听器
  */
 function initializeEventListeners() {
@@ -193,6 +203,8 @@ function initializeEventListeners() {
   if (dateFormatSelect) {
     dateFormatSelect.addEventListener('change', (e) => {
       currentConfig.dateTimeFormat = e.target.value;
+      // 保存配置
+      saveConfig();
       // 格式变化时重新转换当前值
       reconvertTimestamp();
     });
@@ -203,6 +215,8 @@ function initializeEventListeners() {
   if (timezoneSelect) {
     timezoneSelect.addEventListener('change', (e) => {
       currentConfig.timezone = e.target.value;
+      // 保存配置
+      saveConfig();
       // 时区变化时重新转换当前值
       reconvertTimestamp();
     });
@@ -217,6 +231,8 @@ function initializeEventListeners() {
       currentConfig.timestampFormat = '10';
       format10Btn.classList.add('active');
       format13Btn?.classList.remove('active');
+      // 保存配置
+      saveConfig();
       // 格式变化时重新转换当前值
       reconvertDatetime();
     });
@@ -227,6 +243,8 @@ function initializeEventListeners() {
       currentConfig.timestampFormat = '13';
       format13Btn.classList.add('active');
       format10Btn?.classList.remove('active');
+      // 保存配置
+      saveConfig();
       // 格式变化时重新转换当前值
       reconvertDatetime();
     });

@@ -129,7 +129,7 @@
 
 ## 任务 4.4: 实现配置的保存和加载
 
-**状态**: 待开发
+**状态**: 已验收
 **预计工作量**: 中等
 **依赖**: 任务 1.4, 任务 4.1, 任务 4.2, 任务 4.3
 
@@ -157,12 +157,15 @@
 
 **开发记录**:
 ```
-开始时间:
-完成时间:
-完成说明:
+开始时间: 2026-02-17 14:30
+完成时间: 2026-02-17 14:45
+完成说明: 成功实现配置的保存和加载功能。在 extension.ts 中传递 context 给 SidebarProvider；在 sidebarProvider.ts 中集成 ConfigStorage，实现配置的读取和保存；在 webview/main.js 中实现配置变化时的自动保存。实现了完整的配置初始化流程（Webview 加载完成后获取配置）和保存流程（用户修改配置时保存）。配置变化时 UI 正确更新并重新转换当前值。所有实现符合 spec 4.4.2 节的通信流程设计和 spec 4.2.1 节的配置数据结构要求。
 相关文件:
+- /Users/rico/VSCodeProjects/timestamp-sidebar/src/extension.ts
+- /Users/rico/VSCodeProjects/timestamp-sidebar/src/sidebarProvider.ts
+- /Users/rico/VSCodeProjects/timestamp-sidebar/src/webview/main.js
 
-验收时间:
+验收时间: 2026-02-17 14:50
 ```
 
 详细记录见: [开发记录](../development_records/task_4.4.md) | [验收记录](../acceptance_records/task_4.4.md)
