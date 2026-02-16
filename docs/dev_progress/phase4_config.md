@@ -45,7 +45,7 @@
 
 ## 任务 4.2: 定义预设格式列表
 
-**状态**: 待开发
+**状态**: 已完成
 **预计工作量**: 小
 **依赖**: 任务 4.1
 
@@ -69,10 +69,11 @@
 
 **开发记录**:
 ```
-开始时间:
-完成时间:
-完成说明:
+开始时间: 2026-02-17 01:13
+完成时间: 2026-02-17 01:14
+完成说明: 成功创建 src/config/formats.ts 文件,定义了 DateTimeFormatInfo 接口和 PRESET_FORMATS 常量数组,包含所有 6 种预设格式(标准格式、斜杠分隔、仅日期、仅时间、ISO 8601、英文月份)。每个格式都包含格式字符串、描述和示例。同时实现了 getPresetFormatStrings() 和 getFormatInfo() 两个辅助函数,方便其他模块使用。所有实现符合 spec 3.1.2 节的要求。
 相关文件:
+- /Users/rico/VSCodeProjects/timestamp-sidebar/src/config/formats.ts
 
 验收时间:
 ```
