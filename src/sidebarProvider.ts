@@ -3,6 +3,8 @@ import {
   WebviewMessage,
   ExtensionMessage,
 } from './types/messages';
+import { TimeConverter } from './converter/timeConverter';
+import { Validator } from './utils/validator';
 
 /**
  * 侧边栏视图提供者
@@ -99,6 +101,85 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
           }
         );
         break;
+
+      case 'convertTimestamp':
+        // 时间戳转日期时间
+        try {
+          // 验证时间戳
+          const validationResult = Validator.validateTimestamp(
+            message.timestamp,
+            message.timestampFormat
+          );
+
+          if (!validationResult.isValid) {
+            this._sendMessage({
+              type: 'timestampConverted',
+              success: false,
+              error: validationResult.errorMessage || '时间戳验证失败',
+            });
+            return;
+          }
+
+          // 转换时间戳
+          const datetime = TimeConverter.timestampToDateTime(
+            message.timestamp,
+            message.format,
+            message.timezone
+          );
+
+          this._sendMessage({
+            type: 'timestampConverted',
+            success: true,
+            datetime: datetime,
+          });
+        } catch (error) {
+          this._sendMessage({
+            type: 'timestampConverted',
+            success: false,
+            error: error instanceof Error ? error.message : '转换失败',
+          });
+        }
+        break;
+
+      case 'convertDatetime':
+        // 日期时间转时间戳
+        try {
+          // 验证日期时间
+          const validationResult = Validator.validateDateTime(
+            message.datetime,
+            message.format
+          );
+
+          if (!validationResult.isValid) {
+            this._sendMessage({
+              type: 'datetimeConverted',
+              success: false,
+              error: validationResult.errorMessage || '日期时间验证失败',
+            });
+            return;
+          }
+
+          // 转换日期时间
+          const timestamp = TimeConverter.dateTimeToTimestamp(
+            message.datetime,
+            message.format,
+            message.timezone,
+            message.timestampFormat
+          );
+
+          this._sendMessage({
+            type: 'datetimeConverted',
+            success: true,
+            timestamp: timestamp,
+          });
+        } catch (error) {
+          this._sendMessage({
+            type: 'datetimeConverted',
+            success: false,
+            error: error instanceof Error ? error.message : '转换失败',
+          });
+        }
+        break;
     }
   }
 
@@ -136,6 +217,11 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
     // 获取 CSS 文件的 URI
     const styleUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this._extensionUri, 'src', 'webview', 'style.css')
+    );
+
+    // 获取 JS 文件的 URI
+    const scriptUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this._extensionUri, 'src', 'webview', 'main.js')
     );
 
     return `<!DOCTYPE html>
@@ -236,101 +322,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
     </section>
   </div>
 
-  <script nonce="${nonce}">
-    const vscode = acquireVsCodeApi();
-
-    // 页面加载完成后获取配置
-    window.addEventListener('DOMContentLoaded', () => {
-      vscode.postMessage({ type: 'getConfig' });
-    });
-
-    // 监听来自 Extension 的消息
-    window.addEventListener('message', event => {
-      const message = event.data;
-
-      switch (message.type) {
-        case 'configLoaded':
-          // TODO: 在任务 3.3 中实现配置加载逻辑
-          console.log('Config loaded:', message.config);
-          break;
-        case 'copySuccess':
-          // TODO: 在任务 3.6 中实现复制成功反馈
-          console.log('Copy success');
-          break;
-        case 'copyFailed':
-          // TODO: 在任务 3.6 中实现复制失败反馈
-          console.error('Copy failed:', message.error);
-          break;
-      }
-    });
-
-    // 当前时间按钮
-    document.getElementById('currentTimeBtn').addEventListener('click', () => {
-      // TODO: 在任务 3.6 中实现当前时间功能
-      console.log('Current time button clicked');
-    });
-
-    // 时间戳格式切换
-    document.getElementById('format10Btn').addEventListener('click', function() {
-      // TODO: 在任务 3.4 中实现格式切换逻辑
-      document.getElementById('format10Btn').classList.add('active');
-      document.getElementById('format13Btn').classList.remove('active');
-      console.log('Switched to 10-digit format');
-    });
-
-    document.getElementById('format13Btn').addEventListener('click', function() {
-      // TODO: 在任务 3.4 中实现格式切换逻辑
-      document.getElementById('format10Btn').classList.remove('active');
-      document.getElementById('format13Btn').classList.add('active');
-      console.log('Switched to 13-digit format');
-    });
-
-    // 时间戳输入框
-    document.getElementById('timestampInput').addEventListener('input', (e) => {
-      // TODO: 在任务 3.3 中实现双向同步转换逻辑
-      console.log('Timestamp input changed:', e.target.value);
-    });
-
-    // 日期时间输入框
-    document.getElementById('datetimeInput').addEventListener('input', (e) => {
-      // TODO: 在任务 3.3 中实现双向同步转换逻辑
-      console.log('Datetime input changed:', e.target.value);
-    });
-
-    // 日期时间格式选择器
-    document.getElementById('dateFormatSelect').addEventListener('change', (e) => {
-      // TODO: 在任务 3.4 中实现格式选择逻辑
-      console.log('Date format changed:', e.target.value);
-    });
-
-    // 时区选择器
-    document.getElementById('timezoneSelect').addEventListener('change', (e) => {
-      // TODO: 在任务 3.5 中实现时区选择逻辑
-      console.log('Timezone changed:', e.target.value);
-    });
-
-    // 复制时间戳按钮
-    document.getElementById('copyTimestampBtn').addEventListener('click', () => {
-      const timestamp = document.getElementById('timestampInput').value;
-      if (timestamp) {
-        vscode.postMessage({
-          type: 'copyToClipboard',
-          text: timestamp
-        });
-      }
-    });
-
-    // 复制日期时间按钮
-    document.getElementById('copyDatetimeBtn').addEventListener('click', () => {
-      const datetime = document.getElementById('datetimeInput').value;
-      if (datetime) {
-        vscode.postMessage({
-          type: 'copyToClipboard',
-          text: datetime
-        });
-      }
-    });
-  </script>
+  <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>
 </html>`;
   }

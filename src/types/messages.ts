@@ -19,7 +19,21 @@ export interface UserConfig {
 export type WebviewMessage =
   | { type: 'getConfig' }
   | { type: 'saveConfig'; config: UserConfig }
-  | { type: 'copyToClipboard'; text: string };
+  | { type: 'copyToClipboard'; text: string }
+  | {
+      type: 'convertTimestamp';
+      timestamp: string;
+      format: string;
+      timezone: string;
+      timestampFormat: '10' | '13';
+    }
+  | {
+      type: 'convertDatetime';
+      datetime: string;
+      format: string;
+      timezone: string;
+      timestampFormat: '10' | '13';
+    };
 
 /**
  * Extension 发送给 Webview 的消息类型
@@ -27,4 +41,6 @@ export type WebviewMessage =
 export type ExtensionMessage =
   | { type: 'configLoaded'; config: UserConfig }
   | { type: 'copySuccess' }
-  | { type: 'copyFailed'; error: string };
+  | { type: 'copyFailed'; error: string }
+  | { type: 'timestampConverted'; success: boolean; datetime?: string; error?: string }
+  | { type: 'datetimeConverted'; success: boolean; timestamp?: string; error?: string };
