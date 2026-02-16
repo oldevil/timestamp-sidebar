@@ -84,7 +84,7 @@
 
 ## 任务 4.3: 定义时区列表
 
-**状态**: 待开发
+**状态**: 已验收
 **预计工作量**: 小
 **依赖**: 任务 4.1
 
@@ -114,12 +114,13 @@
 
 **开发记录**:
 ```
-开始时间:
-完成时间:
-完成说明:
+开始时间: 2026-02-17 01:18
+完成时间: 2026-02-17 01:20
+完成说明: 成功创建 src/config/timezones.ts 文件,定义了 TimezoneInfo 接口和 COMMON_TIMEZONES 常量数组,包含所有 6 种常用时区(UTC、中国、美国东西部、英国、日本)。每个时区都包含 IANA 标识符、中文描述和偏移量。同时实现了 getLocalTimezone()、getTimezoneNames()、getTimezoneInfo() 和 isCommonTimezone() 四个辅助函数,方便其他模块使用。所有实现符合 spec 3.1.4 和 4.3.3 节的要求。
 相关文件:
+- /Users/rico/VSCodeProjects/timestamp-sidebar/src/config/timezones.ts
 
-验收时间:
+验收时间: 2026-02-17 01:20
 ```
 
 详细记录见: [开发记录](../development_records/task_4.3.md) | [验收记录](../acceptance_records/task_4.3.md)
