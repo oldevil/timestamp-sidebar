@@ -187,3 +187,38 @@ button.secondary:hover {
 .error-message.show {
   display: block;
 }
+
+/* 格式头部 - 包含标签和帮助链接 */
+.format-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 帮助链接 */
+.help-link {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.1s;
+}
+
+.help-link:hover {
+  opacity: 1;
+  color: var(--vscode-textLink-activeForeground);
+}
+
+/* 自定义格式区域 */
+.custom-format-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* 自定义格式输入框 - 默认隐藏 */
+#customFormatInput {
+  display: none;
+}

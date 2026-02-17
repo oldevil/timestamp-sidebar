@@ -6,6 +6,7 @@ import {
 import { TimeConverter } from './converter/timeConverter';
 import { Validator } from './utils/validator';
 import { ConfigStorage } from './config/storage';
+import { COMMON_TIMEZONES } from './config/timezones';
 
 /**
  * 侧边栏视图提供者
@@ -81,6 +82,14 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         this._sendMessage({
           type: 'configLoaded',
           config: config,
+        });
+        break;
+
+      case 'getTimezones':
+        // 发送时区列表到 Webview
+        this._sendMessage({
+          type: 'timezonesLoaded',
+          timezones: COMMON_TIMEZONES || [],
         });
         break;
 
@@ -289,27 +298,29 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
 
     <!-- 日期时间格式选择器 -->
     <section class="section">
-      <label class="section-label" for="dateFormatSelect">日期时间格式</label>
+      <div class="format-header">
+        <label class="section-label" for="dateFormatSelect">日期时间格式</label>
+        <a href="https://day.js.org/docs/en/display/format" target="_blank" class="help-link" title="查看格式化帮助">❓</a>
+      </div>
       <select id="dateFormatSelect">
-        <option value="YYYY-MM-DD HH:mm:ss">YYYY-MM-DD HH:mm:ss</option>
-        <option value="YYYY/MM/DD HH:mm:ss">YYYY/MM/DD HH:mm:ss</option>
-        <option value="DD/MM/YYYY HH:mm:ss">DD/MM/YYYY HH:mm:ss</option>
-        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-        <option value="HH:mm:ss">HH:mm:ss</option>
-        <option value="YYYY-MM-DDTHH:mm:ss">ISO 8601</option>
+        <!-- 预设格式将通过 JavaScript 动态加载 -->
       </select>
+      <div class="custom-format-section">
+        <label class="section-label" for="customFormatInput">自定义格式</label>
+        <input
+          type="text"
+          id="customFormatInput"
+          placeholder="输入自定义格式..."
+          autocomplete="off"
+        />
+      </div>
     </section>
 
     <!-- 时区选择器 -->
     <section class="section">
       <label class="section-label" for="timezoneSelect">时区</label>
       <select id="timezoneSelect">
-        <option value="Asia/Shanghai">Asia/Shanghai</option>
-        <option value="UTC">UTC</option>
-        <option value="America/New_York">America/New_York</option>
-        <option value="America/Los_Angeles">America/Los_Angeles</option>
-        <option value="Europe/London">Europe/London</option>
-        <option value="Asia/Tokyo">Asia/Tokyo</option>
+        <!-- 时区列表将通过 JavaScript 动态加载 -->
       </select>
     </section>
 

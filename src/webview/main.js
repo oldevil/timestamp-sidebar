@@ -6,6 +6,19 @@
 // 获取 VSCode API
 const vscode = acquireVsCodeApi();
 
+// 预设格式列表（从 config/formats.ts 同步）
+const PRESET_FORMATS = [
+  { format: 'YYYY-MM-DD HH:mm:ss', description: '标准格式', example: '2024-02-15 14:30:45' },
+  { format: 'YYYY/MM/DD HH:mm:ss', description: '斜杠分隔', example: '2024/02/15 14:30:45' },
+  { format: 'YYYY-MM-DD', description: '仅日期', example: '2024-02-15' },
+  { format: 'HH:mm:ss', description: '仅时间', example: '14:30:45' },
+  { format: 'YYYY-MM-DDTHH:mm:ss.SSSZ', description: 'ISO 8601', example: '2024-02-15T14:30:45.123Z' },
+  { format: 'MMM DD, YYYY HH:mm:ss', description: '英文月份', example: 'Feb 15, 2024 14:30:45' }
+];
+
+// 自定义格式选项值
+const CUSTOM_FORMAT_VALUE = '__custom__';
+
 // 全局状态
 let currentConfig = {
   timestampFormat: '10',
@@ -13,6 +26,9 @@ let currentConfig = {
   timezone: 'Asia/Shanghai',
   customFormats: []
 };
+
+// 时区列表（从 Extension 加载）
+let timezones = [];
 
 // 防抖定时器
 let timestampDebounceTimer = null;
@@ -179,6 +195,148 @@ function saveConfig() {
 }
 
 /**
+ * 初始化日期格式选择器
+ * 加载预设格式和自定义格式
+ */
+function initializeDateFormatSelect() {
+  const dateFormatSelect = document.getElementById('dateFormatSelect');
+  if (!dateFormatSelect) {
+    return;
+  }
+
+  // 清空现有选项
+  dateFormatSelect.innerHTML = '';
+
+  // 添加预设格式
+  PRESET_FORMATS.forEach(formatInfo => {
+    const option = document.createElement('option');
+    option.value = formatInfo.format;
+    option.textContent = `${formatInfo.format} (${formatInfo.description})`;
+    dateFormatSelect.appendChild(option);
+  });
+
+  // 添加用户自定义格式
+  if (currentConfig.customFormats && currentConfig.customFormats.length > 0) {
+    // 添加分隔线
+    const separator = document.createElement('option');
+    separator.disabled = true;
+    separator.textContent = '──────────────';
+    dateFormatSelect.appendChild(separator);
+
+    // 添加自定义格式
+    currentConfig.customFormats.forEach(customFormat => {
+      const option = document.createElement('option');
+      option.value = customFormat;
+      option.textContent = `${customFormat} (自定义)`;
+      dateFormatSelect.appendChild(option);
+    });
+  }
+
+  // 添加"自定义格式"选项
+  const customOption = document.createElement('option');
+  customOption.value = CUSTOM_FORMAT_VALUE;
+  customOption.textContent = '+ 添加自定义格式';
+  dateFormatSelect.appendChild(customOption);
+
+  // 设置当前选中的格式
+  dateFormatSelect.value = currentConfig.dateTimeFormat;
+
+  // 如果当前格式不在选项中，选择自定义格式选项
+  if (!dateFormatSelect.value) {
+    dateFormatSelect.value = CUSTOM_FORMAT_VALUE;
+    showCustomFormatInput(currentConfig.dateTimeFormat);
+  }
+}
+
+/**
+ * 初始化时区选择器
+ * 加载时区列表
+ */
+function initializeTimezoneSelect() {
+  const timezoneSelect = document.getElementById('timezoneSelect');
+  if (!timezoneSelect) {
+    return;
+  }
+
+  // 清空现有选项
+  timezoneSelect.innerHTML = '';
+
+  // 添加时区选项
+  timezones.forEach(tz => {
+    const option = document.createElement('option');
+    option.value = tz.name;
+    option.textContent = tz.label;
+    timezoneSelect.appendChild(option);
+  });
+
+  // 设置当前选中的时区
+  timezoneSelect.value = currentConfig.timezone;
+
+  // 如果当前时区不在列表中，默认选择第一个
+  if (!timezoneSelect.value && timezones.length > 0) {
+    timezoneSelect.value = timezones[0].name;
+    currentConfig.timezone = timezones[0].name;
+  }
+}
+
+/**
+ * 显示自定义格式输入框
+ * @param {string} initialValue 初始值
+ */
+function showCustomFormatInput(initialValue = '') {
+  const customFormatInput = document.getElementById('customFormatInput');
+  if (customFormatInput) {
+    customFormatInput.style.display = 'block';
+    customFormatInput.value = initialValue;
+    customFormatInput.focus();
+  }
+}
+
+/**
+ * 隐藏自定义格式输入框
+ */
+function hideCustomFormatInput() {
+  const customFormatInput = document.getElementById('customFormatInput');
+  if (customFormatInput) {
+    customFormatInput.style.display = 'none';
+    customFormatInput.value = '';
+  }
+}
+
+/**
+ * 应用自定义格式
+ * @param {string} customFormat 自定义格式字符串
+ */
+function applyCustomFormat(customFormat) {
+  if (!customFormat || customFormat.trim() === '') {
+    return;
+  }
+
+  const trimmedFormat = customFormat.trim();
+
+  // 更新配置
+  currentConfig.dateTimeFormat = trimmedFormat;
+
+  // 添加到自定义格式列表（如果不存在）
+  if (!currentConfig.customFormats.includes(trimmedFormat)) {
+    currentConfig.customFormats.push(trimmedFormat);
+  }
+
+  // 保存配置
+  saveConfig();
+
+  // 重新初始化选择器
+  initializeDateFormatSelect();
+
+  // 隐藏自定义格式输入框
+  hideCustomFormatInput();
+
+  // 重新转换当前值
+  reconvertTimestamp();
+}
+
+
+/**
  * 初始化事件监听器
  */
 function initializeEventListeners() {
@@ -202,11 +360,44 @@ function initializeEventListeners() {
   const dateFormatSelect = document.getElementById('dateFormatSelect');
   if (dateFormatSelect) {
     dateFormatSelect.addEventListener('change', (e) => {
-      currentConfig.dateTimeFormat = e.target.value;
-      // 保存配置
-      saveConfig();
-      // 格式变化时重新转换当前值
-      reconvertTimestamp();
+      const selectedValue = e.target.value;
+
+      if (selectedValue === CUSTOM_FORMAT_VALUE) {
+        // 显示自定义格式输入框
+        showCustomFormatInput();
+      } else {
+        // 使用选中的格式
+        currentConfig.dateTimeFormat = selectedValue;
+        // 保存配置
+        saveConfig();
+        // 隐藏自定义格式输入框
+        hideCustomFormatInput();
+        // 格式变化时重新转换当前值
+        reconvertTimestamp();
+      }
+    });
+  }
+
+  // 自定义格式输入框
+  const customFormatInput = document.getElementById('customFormatInput');
+  if (customFormatInput) {
+    // 按下 Enter 键应用自定义格式
+    customFormatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        applyCustomFormat(e.target.value);
+      }
+    });
+
+    // 失去焦点时应用自定义格式
+    customFormatInput.addEventListener('blur', (e) => {
+      const value = e.target.value.trim();
+      if (value) {
+        applyCustomFormat(value);
+      } else {
+        // 如果为空，恢复到之前的格式
+        hideCustomFormatInput();
+        initializeDateFormatSelect();
+      }
     });
   }
 
@@ -261,15 +452,15 @@ window.addEventListener('message', (event) => {
     case 'configLoaded':
       // 加载配置
       currentConfig = message.config;
-      // 更新 UI
-      const dateFormatSelect = document.getElementById('dateFormatSelect');
+
+      // 初始化日期格式选择器
+      initializeDateFormatSelect();
+
+      // 更新其他 UI
       const timezoneSelect = document.getElementById('timezoneSelect');
       const format10Btn = document.getElementById('format10Btn');
       const format13Btn = document.getElementById('format13Btn');
 
-      if (dateFormatSelect) {
-        dateFormatSelect.value = currentConfig.dateTimeFormat;
-      }
       if (timezoneSelect) {
         timezoneSelect.value = currentConfig.timezone;
       }
@@ -279,6 +470,18 @@ window.addEventListener('message', (event) => {
       } else {
         format13Btn?.classList.add('active');
         format10Btn?.classList.remove('active');
+      }
+      break;
+
+    case 'timezonesLoaded':
+      // 加载时区列表
+      timezones = message.timezones;
+      // 初始化时区选择器
+      initializeTimezoneSelect();
+      // 确保配置中的时区被正确选中（处理加载顺序问题）
+      const timezoneSelect = document.getElementById('timezoneSelect');
+      if (timezoneSelect && currentConfig.timezone) {
+        timezoneSelect.value = currentConfig.timezone;
       }
       break;
 
@@ -343,4 +546,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 请求加载配置
   vscode.postMessage({ type: 'getConfig' });
+
+  // 请求加载时区列表
+  vscode.postMessage({ type: 'getTimezones' });
 });

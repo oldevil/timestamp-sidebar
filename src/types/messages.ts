@@ -4,6 +4,15 @@
  */
 
 /**
+ * 时区信息接口
+ */
+export interface TimezoneInfo {
+  name: string; // 时区名称 (IANA 时区标识符)
+  label: string; // 显示标签 (中文描述)
+  offset: string; // 偏移量
+}
+
+/**
  * 用户配置接口
  */
 export interface UserConfig {
@@ -18,6 +27,7 @@ export interface UserConfig {
  */
 export type WebviewMessage =
   | { type: 'getConfig' }
+  | { type: 'getTimezones' }
   | { type: 'saveConfig'; config: UserConfig }
   | { type: 'copyToClipboard'; text: string }
   | {
@@ -40,6 +50,7 @@ export type WebviewMessage =
  */
 export type ExtensionMessage =
   | { type: 'configLoaded'; config: UserConfig }
+  | { type: 'timezonesLoaded'; timezones: TimezoneInfo[] }
   | { type: 'copySuccess' }
   | { type: 'copyFailed'; error: string }
   | { type: 'timestampConverted'; success: boolean; datetime?: string; error?: string }
