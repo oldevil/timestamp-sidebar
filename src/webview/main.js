@@ -38,6 +38,15 @@ let datetimeDebounceTimer = null;
 let isUpdatingFromTimestamp = false;
 let isUpdatingFromDatetime = false;
 
+// 时间选择器状态
+let pickerState = {
+  isOpen: false,
+  currentDate: new Date(),
+  selectedDate: null,
+  yearPickerOpen: false,
+  yearPickerStartYear: 2020
+};
+
 /**
  * 防抖函数
  * @param {Function} func 要执行的函数
@@ -433,6 +442,419 @@ function cancelCustomFormat() {
 
 
 /**
+ * 时间选择器相关函数
+ */
+
+/**
+ * 打开时间选择器
+ */
+function openDatetimePicker() {
+  const picker = document.getElementById('datetimePicker');
+  const datetimeInput = document.getElementById('datetimeInput');
+
+  if (!picker || !datetimeInput) {
+    return;
+  }
+
+  // 尝试解析输入框中的日期时间
+  const inputValue = datetimeInput.value.trim();
+  if (inputValue) {
+    try {
+      // 简单解析常见格式
+      const parsed = parseDateTime(inputValue);
+      if (parsed) {
+        pickerState.selectedDate = parsed;
+        pickerState.currentDate = new Date(parsed);
+      } else {
+        pickerState.selectedDate = new Date();
+        pickerState.currentDate = new Date();
+      }
+    } catch (e) {
+      pickerState.selectedDate = new Date();
+      pickerState.currentDate = new Date();
+    }
+  } else {
+    pickerState.selectedDate = new Date();
+    pickerState.currentDate = new Date();
+  }
+
+  pickerState.isOpen = true;
+  picker.style.display = 'block';
+
+  // 渲染日历
+  renderCalendar();
+
+  // 设置时间输入框的值
+  updateTimeInputs();
+}
+
+/**
+ * 关闭时间选择器
+ */
+function closeDatetimePicker() {
+  const picker = document.getElementById('datetimePicker');
+  if (picker) {
+    picker.style.display = 'none';
+    pickerState.isOpen = false;
+  }
+}
+
+/**
+ * 简单的日期时间解析函数
+ */
+function parseDateTime(str) {
+  // 尝试标准格式解析
+  const date = new Date(str);
+  if (!isNaN(date.getTime())) {
+    return date;
+  }
+
+  // 尝试常见格式: YYYY-MM-DD HH:mm:ss
+  const match = str.match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (match) {
+    const [, year, month, day, hour = 0, minute = 0, second = 0] = match;
+    return new Date(year, month - 1, day, hour, minute, second);
+  }
+
+  return null;
+}
+
+/**
+ * 渲染日历
+ */
+function renderCalendar() {
+  const monthYearEl = document.getElementById('pickerMonthYear');
+  const daysEl = document.getElementById('pickerDays');
+
+  if (!monthYearEl || !daysEl) {
+    return;
+  }
+
+  const year = pickerState.currentDate.getFullYear();
+  const month = pickerState.currentDate.getMonth();
+
+  // 更新月份年份显示
+  const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+  monthYearEl.textContent = `${year}年 ${monthNames[month]}`;
+
+  // 获取当月第一天和最后一天
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+
+  // 获取当月第一天是星期几（0-6，0是周日）
+  const firstDayOfWeek = firstDay.getDay();
+
+  // 获取当月天数
+  const daysInMonth = lastDay.getDate();
+
+  // 获取上个月的天数
+  const prevMonthLastDay = new Date(year, month, 0).getDate();
+
+  // 清空日历
+  daysEl.innerHTML = '';
+
+  // 今天的日期
+  const today = new Date();
+  const isToday = (d) => {
+    return d.getFullYear() === today.getFullYear() &&
+           d.getMonth() === today.getMonth() &&
+           d.getDate() === today.getDate();
+  };
+
+  // 是否选中
+  const isSelected = (d) => {
+    if (!pickerState.selectedDate) return false;
+    return d.getFullYear() === pickerState.selectedDate.getFullYear() &&
+           d.getMonth() === pickerState.selectedDate.getMonth() &&
+           d.getDate() === pickerState.selectedDate.getDate();
+  };
+
+  // 填充上个月的日期
+  for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+    const day = prevMonthLastDay - i;
+    const btn = createDayButton(day, 'other-month', new Date(year, month - 1, day));
+    daysEl.appendChild(btn);
+  }
+
+  // 填充当月的日期
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    const classes = [];
+    if (isToday(date)) classes.push('today');
+    if (isSelected(date)) classes.push('selected');
+    const btn = createDayButton(day, classes.join(' '), date);
+    daysEl.appendChild(btn);
+  }
+
+  // 填充下个月的日期
+  const remainingCells = 42 - (firstDayOfWeek + daysInMonth);
+  for (let day = 1; day <= remainingCells; day++) {
+    const btn = createDayButton(day, 'other-month', new Date(year, month + 1, day));
+    daysEl.appendChild(btn);
+  }
+}
+
+/**
+ * 创建日期按钮
+ */
+function createDayButton(day, className, date) {
+  const btn = document.createElement('button');
+  btn.className = `picker-day ${className}`;
+  btn.textContent = day;
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    selectDate(date);
+  };
+  return btn;
+}
+
+/**
+ * 选择日期
+ */
+function selectDate(date) {
+  // 保留原有的时间部分
+  if (pickerState.selectedDate) {
+    const newDate = new Date(date);
+    newDate.setHours(
+      pickerState.selectedDate.getHours(),
+      pickerState.selectedDate.getMinutes(),
+      pickerState.selectedDate.getSeconds(),
+      0
+    );
+    pickerState.selectedDate = newDate;
+  } else {
+    pickerState.selectedDate = new Date(date);
+  }
+  renderCalendar();
+}
+
+/**
+ * 上一个月
+ */
+function prevMonth() {
+  pickerState.currentDate.setMonth(pickerState.currentDate.getMonth() - 1);
+  renderCalendar();
+}
+
+/**
+ * 下一个月
+ */
+function nextMonth() {
+  pickerState.currentDate.setMonth(pickerState.currentDate.getMonth() + 1);
+  renderCalendar();
+}
+
+/**
+ * 上一年
+ */
+function prevYear() {
+  pickerState.currentDate.setFullYear(pickerState.currentDate.getFullYear() - 1);
+  renderCalendar();
+}
+
+/**
+ * 下一年
+ */
+function nextYear() {
+  pickerState.currentDate.setFullYear(pickerState.currentDate.getFullYear() + 1);
+  renderCalendar();
+}
+
+/**
+ * 打开年份选择器
+ */
+function openYearPicker() {
+  const yearPicker = document.getElementById('yearPicker');
+
+  if (!yearPicker) {
+    return;
+  }
+
+  // 设置年份选择器的起始年份（以当前年份为中心，前后各6年）
+  const currentYear = pickerState.currentDate.getFullYear();
+  pickerState.yearPickerStartYear = currentYear - 6;
+
+  // 显示年份选择器（底层日历保持渲染以维持面板高度）
+  yearPicker.style.display = 'block';
+
+  pickerState.yearPickerOpen = true;
+
+  // 渲染年份选择器
+  renderYearPicker();
+}
+
+/**
+ * 关闭年份选择器
+ */
+function closeYearPicker() {
+  const yearPicker = document.getElementById('yearPicker');
+
+  if (!yearPicker) {
+    return;
+  }
+
+  // 隐藏年份选择器
+  yearPicker.style.display = 'none';
+
+  pickerState.yearPickerOpen = false;
+}
+
+/**
+ * 渲染年份选择器
+ */
+function renderYearPicker() {
+  const rangeEl = document.getElementById('yearPickerRange');
+  const gridEl = document.getElementById('yearPickerGrid');
+
+  if (!rangeEl || !gridEl) {
+    return;
+  }
+
+  const startYear = pickerState.yearPickerStartYear;
+  const endYear = startYear + 11;
+
+  // 更新年份范围显示
+  rangeEl.textContent = `${startYear} - ${endYear}`;
+
+  // 清空网格
+  gridEl.innerHTML = '';
+
+  // 当前年份
+  const currentYear = new Date().getFullYear();
+  const selectedYear = pickerState.currentDate.getFullYear();
+
+  // 生成12个年份按钮
+  for (let year = startYear; year <= endYear; year++) {
+    const btn = document.createElement('button');
+    btn.className = 'year-item';
+    btn.textContent = year;
+
+    if (year === currentYear) {
+      btn.classList.add('current');
+    }
+    if (year === selectedYear) {
+      btn.classList.add('selected');
+    }
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      selectYear(year);
+    };
+
+    gridEl.appendChild(btn);
+  }
+}
+
+/**
+ * 选择年份
+ */
+function selectYear(year) {
+  pickerState.currentDate.setFullYear(year);
+  closeYearPicker();
+  renderCalendar();
+}
+
+/**
+ * 年份选择器上一页
+ */
+function prevYearPage() {
+  pickerState.yearPickerStartYear -= 12;
+  renderYearPicker();
+}
+
+/**
+ * 年份选择器下一页
+ */
+function nextYearPage() {
+  pickerState.yearPickerStartYear += 12;
+  renderYearPicker();
+}
+
+/**
+ * 更新时间输入框
+ */
+function updateTimeInputs() {
+  const hourInput = document.getElementById('pickerHour');
+  const minuteInput = document.getElementById('pickerMinute');
+  const secondInput = document.getElementById('pickerSecond');
+
+  if (!hourInput || !minuteInput || !secondInput) {
+    return;
+  }
+
+  const date = pickerState.selectedDate || new Date();
+  hourInput.value = String(date.getHours()).padStart(2, '0');
+  minuteInput.value = String(date.getMinutes()).padStart(2, '0');
+  secondInput.value = String(date.getSeconds()).padStart(2, '0');
+}
+
+/**
+ * 确认选择
+ */
+function confirmDatetimePicker() {
+  const hourInput = document.getElementById('pickerHour');
+  const minuteInput = document.getElementById('pickerMinute');
+  const secondInput = document.getElementById('pickerSecond');
+  const datetimeInput = document.getElementById('datetimeInput');
+
+  if (!hourInput || !minuteInput || !secondInput || !datetimeInput) {
+    return;
+  }
+
+  // 获取选中的日期和时间
+  const date = pickerState.selectedDate || new Date();
+  const hour = parseInt(hourInput.value) || 0;
+  const minute = parseInt(minuteInput.value) || 0;
+  const second = parseInt(secondInput.value) || 0;
+
+  // 设置时间
+  date.setHours(hour, minute, second, 0);
+
+  // 格式化日期时间
+  const formatted = formatDateTime(date, currentConfig.dateTimeFormat);
+
+  // 设置到输入框
+  datetimeInput.value = formatted;
+
+  // 触发转换
+  handleDatetimeInput(formatted);
+
+  // 关闭选择器
+  closeDatetimePicker();
+}
+
+/**
+ * 格式化日期时间
+ */
+function formatDateTime(date, format) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  const second = String(date.getSeconds()).padStart(2, '0');
+  const millisecond = String(date.getMilliseconds()).padStart(3, '0');
+
+  // 月份名称
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthName = monthNames[date.getMonth()];
+
+  // 简单的格式化实现
+  let result = format;
+  result = result.replace('YYYY', year);
+  result = result.replace('MMM', monthName);
+  result = result.replace('MM', month);
+  result = result.replace('DD', day);
+  result = result.replace('HH', hour);
+  result = result.replace('mm', minute);
+  result = result.replace('ss', second);
+  result = result.replace('SSS', millisecond);
+
+  return result;
+}
+
+
+/**
  * 设置当前时间
  * 将时间戳和日期时间输入框设置为当前时间
  */
@@ -516,6 +938,13 @@ function initializeEventListeners() {
   if (datetimeInput) {
     datetimeInput.addEventListener('input', (e) => {
       handleDatetimeInput(e.target.value);
+    });
+
+    // 获得焦点时打开时间选择器
+    datetimeInput.addEventListener('focus', () => {
+      if (!pickerState.isOpen) {
+        openDatetimePicker();
+      }
     });
   }
 
@@ -663,6 +1092,131 @@ function initializeEventListeners() {
       }
     });
   }
+
+  // 时间选择器相关事件监听
+  const datetimePicker = document.getElementById('datetimePicker');
+  if (datetimePicker) {
+    // 阻止选择器内部点击事件冒泡
+    datetimePicker.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+
+  // 月份年份点击事件 - 打开年份选择器
+  const pickerMonthYear = document.getElementById('pickerMonthYear');
+  if (pickerMonthYear) {
+    pickerMonthYear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openYearPicker();
+    });
+  }
+
+  const pickerPrevYear = document.getElementById('pickerPrevYear');
+  if (pickerPrevYear) {
+    pickerPrevYear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prevYear();
+    });
+  }
+
+  const pickerNextYear = document.getElementById('pickerNextYear');
+  if (pickerNextYear) {
+    pickerNextYear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nextYear();
+    });
+  }
+
+  const pickerPrevMonth = document.getElementById('pickerPrevMonth');
+  if (pickerPrevMonth) {
+    pickerPrevMonth.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prevMonth();
+    });
+  }
+
+  const pickerNextMonth = document.getElementById('pickerNextMonth');
+  if (pickerNextMonth) {
+    pickerNextMonth.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nextMonth();
+    });
+  }
+
+  const pickerConfirm = document.getElementById('pickerConfirm');
+  if (pickerConfirm) {
+    pickerConfirm.addEventListener('click', (e) => {
+      e.stopPropagation();
+      confirmDatetimePicker();
+    });
+  }
+
+  const pickerCancel = document.getElementById('pickerCancel');
+  if (pickerCancel) {
+    pickerCancel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeDatetimePicker();
+    });
+  }
+
+  // 年份选择器导航按钮
+  const yearPickerPrev = document.getElementById('yearPickerPrev');
+  if (yearPickerPrev) {
+    yearPickerPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prevYearPage();
+    });
+  }
+
+  const yearPickerNext = document.getElementById('yearPickerNext');
+  if (yearPickerNext) {
+    yearPickerNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nextYearPage();
+    });
+  }
+
+  // 时间输入框变化时更新选中的日期
+  const pickerHour = document.getElementById('pickerHour');
+  const pickerMinute = document.getElementById('pickerMinute');
+  const pickerSecond = document.getElementById('pickerSecond');
+
+  [pickerHour, pickerMinute, pickerSecond].forEach(input => {
+    if (input) {
+      input.addEventListener('input', (e) => {
+        // 限制输入范围
+        const max = parseInt(e.target.max);
+        const min = parseInt(e.target.min);
+        let value = parseInt(e.target.value);
+
+        if (value > max) {
+          e.target.value = max;
+        } else if (value < min) {
+          e.target.value = min;
+        }
+      });
+    }
+  });
+
+  // 点击选择器外部时关闭
+  document.addEventListener('click', (e) => {
+    const picker = document.getElementById('datetimePicker');
+    const datetimeInput = document.getElementById('datetimeInput');
+
+    if (picker && pickerState.isOpen) {
+      // 如果点击的不是输入框也不是选择器内部，则关闭选择器
+      if (e.target !== datetimeInput && !picker.contains(e.target)) {
+        closeDatetimePicker();
+      }
+    }
+  });
+
+  // 按 ESC 键关闭选择器
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pickerState.isOpen) {
+      closeDatetimePicker();
+    }
+  });
 }
 
 /**
@@ -779,6 +1333,16 @@ window.addEventListener('message', (event) => {
  * 页面加载完成后初始化
  */
 function initialize() {
+  // 确保时间选择器初始状态为隐藏
+  const picker = document.getElementById('datetimePicker');
+  if (picker) {
+    picker.style.display = 'none';
+  }
+  const yearPicker = document.getElementById('yearPicker');
+  if (yearPicker) {
+    yearPicker.style.display = 'none';
+  }
+
   // 初始化事件监听器
   initializeEventListeners();
 

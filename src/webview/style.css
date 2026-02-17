@@ -67,6 +67,7 @@ body {
 .input-wrapper {
   flex: 1;
   position: relative;
+  /* 确保选择器可以相对于输入框定位 */
 }
 
 /* 输入框和选择器通用样式 */
@@ -273,4 +274,233 @@ button.secondary:hover {
 .delete-format-btn:hover {
   opacity: 1;
   background-color: var(--vscode-inputValidation-errorBackground);
+}
+
+/* 时间选择器容器 */
+.datetime-picker {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background-color: var(--vscode-editor-background);
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+  padding: 12px;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* 选择器头部 */
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+/* 月份年份显示 */
+.picker-month-year {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 2px;
+  transition: background-color 0.1s;
+}
+
+.picker-month-year:hover {
+  background-color: var(--vscode-list-hoverBackground);
+}
+
+/* 导航按钮 */
+.picker-nav-btn {
+  background: transparent;
+  border: none;
+  color: var(--vscode-foreground);
+  font-size: 18px;
+  padding: 2px 8px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.picker-nav-btn:hover {
+  background-color: var(--vscode-list-hoverBackground);
+}
+
+/* 年份导航按钮 */
+.picker-nav-year {
+  font-weight: 600;
+}
+
+/* 年份选择器 */
+.year-picker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--vscode-editor-background);
+  border-radius: 4px;
+  padding: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+
+.year-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.year-picker-range {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.year-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  flex: 1;
+  align-content: start;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.year-item {
+  text-align: center;
+  padding: 8px 4px;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 2px;
+  background: transparent;
+  border: none;
+  color: var(--vscode-foreground);
+  transition: background-color 0.1s;
+}
+
+.year-item:hover {
+  background-color: var(--vscode-list-hoverBackground);
+}
+
+.year-item.selected {
+  background-color: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+.year-item.current {
+  border: 1px solid var(--vscode-button-background);
+}
+
+/* 日历容器 */
+.picker-calendar {
+  margin-bottom: 8px;
+}
+
+/* 星期标题 */
+.picker-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.picker-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+  padding: 4px 0;
+}
+
+/* 日期网格 */
+.picker-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+/* 日期单元格 */
+.picker-day {
+  text-align: center;
+  padding: 6px 4px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  background: transparent;
+  border: none;
+  color: var(--vscode-foreground);
+}
+
+.picker-day:hover {
+  background-color: var(--vscode-list-hoverBackground);
+}
+
+.picker-day.selected {
+  background-color: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+.picker-day.today {
+  border: 1px solid var(--vscode-button-background);
+}
+
+.picker-day.other-month {
+  color: var(--vscode-descriptionForeground);
+  opacity: 0.5;
+}
+
+/* 时间输入区域 */
+.picker-time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--vscode-panel-border);
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+/* 时间输入框 */
+.picker-time-input {
+  width: 40px;
+  padding: 4px;
+  text-align: center;
+  background-color: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 2px;
+  font-size: 12px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+
+.picker-time-input:focus {
+  outline: none;
+  border-color: var(--vscode-focusBorder);
+}
+
+.picker-time span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 选择器操作按钮 */
+.picker-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.picker-btn {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 11px;
 }

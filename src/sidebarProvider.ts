@@ -398,6 +398,42 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
             placeholder="输入日期时间..."
             autocomplete="off"
           />
+          <!-- 时间选择器 -->
+          <div id="datetimePicker" class="datetime-picker" style="display: none;">
+            <div class="picker-header">
+              <button id="pickerPrevYear" class="picker-nav-btn picker-nav-year" title="上一年">«</button>
+              <button id="pickerPrevMonth" class="picker-nav-btn" title="上一月">‹</button>
+              <span id="pickerMonthYear" class="picker-month-year"></span>
+              <button id="pickerNextMonth" class="picker-nav-btn" title="下一月">›</button>
+              <button id="pickerNextYear" class="picker-nav-btn picker-nav-year" title="下一年">»</button>
+            </div>
+            <!-- 年份选择器 -->
+            <div id="yearPicker" class="year-picker" style="display: none;">
+              <div class="year-picker-header">
+                <button id="yearPickerPrev" class="picker-nav-btn">‹</button>
+                <span id="yearPickerRange" class="year-picker-range"></span>
+                <button id="yearPickerNext" class="picker-nav-btn">›</button>
+              </div>
+              <div id="yearPickerGrid" class="year-picker-grid"></div>
+            </div>
+            <div class="picker-calendar">
+              <div class="picker-weekdays">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+              </div>
+              <div id="pickerDays" class="picker-days"></div>
+            </div>
+            <div class="picker-time">
+              <input type="number" id="pickerHour" class="picker-time-input" min="0" max="23" placeholder="时" />
+              <span>:</span>
+              <input type="number" id="pickerMinute" class="picker-time-input" min="0" max="59" placeholder="分" />
+              <span>:</span>
+              <input type="number" id="pickerSecond" class="picker-time-input" min="0" max="59" placeholder="秒" />
+            </div>
+            <div class="picker-actions">
+              <button id="pickerConfirm" class="picker-btn">确定</button>
+              <button id="pickerCancel" class="picker-btn secondary">取消</button>
+            </div>
+          </div>
         </div>
         <button id="copyDatetimeBtn" class="copy-btn" title="复制日期时间">📋</button>
       </div>
