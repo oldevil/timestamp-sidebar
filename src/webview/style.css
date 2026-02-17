@@ -143,6 +143,12 @@ button.secondary:hover {
   font-size: 14px;
 }
 
+/* 复制按钮成功状态 */
+.copy-btn.copied {
+  background-color: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
 /* 格式切换按钮组 */
 .format-toggle {
   display: flex;

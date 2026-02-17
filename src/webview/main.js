@@ -335,6 +335,72 @@ function applyCustomFormat(customFormat) {
   reconvertTimestamp();
 }
 
+/**
+ * 设置当前时间
+ * 将时间戳和日期时间输入框设置为当前时间
+ */
+function setCurrentTime() {
+  const timestampInput = document.getElementById('timestampInput');
+  if (!timestampInput) {
+    return;
+  }
+
+  // 获取当前时间戳
+  const now = Date.now();
+  const timestamp = currentConfig.timestampFormat === '10'
+    ? Math.floor(now / 1000).toString()
+    : now.toString();
+
+  // 设置时间戳输入框
+  timestampInput.value = timestamp;
+
+  // 触发转换
+  handleTimestampInput(timestamp);
+}
+
+/**
+ * 复制文本到剪贴板
+ * @param {string} text 要复制的文本
+ * @param {HTMLElement} button 复制按钮元素
+ */
+function copyToClipboard(text, button) {
+  if (!text || text.trim() === '') {
+    return;
+  }
+
+  // 发送复制请求到 Extension
+  vscode.postMessage({
+    type: 'copyToClipboard',
+    text: text.trim()
+  });
+
+  // 显示复制反馈
+  showCopyFeedback(button);
+}
+
+/**
+ * 显示复制成功反馈
+ * @param {HTMLElement} button 复制按钮元素
+ */
+function showCopyFeedback(button) {
+  if (!button) {
+    return;
+  }
+
+  // 保存原始文本
+  const originalText = button.textContent;
+
+  // 更改按钮文本为勾号
+  button.textContent = '✓';
+  button.classList.add('copied');
+
+  // 1秒后恢复原始状态
+  setTimeout(() => {
+    button.textContent = originalText;
+    button.classList.remove('copied');
+  }, 1000);
+}
+
 
 /**
  * 初始化事件监听器
@@ -438,6 +504,36 @@ function initializeEventListeners() {
       saveConfig();
       // 格式变化时重新转换当前值
       reconvertDatetime();
+    });
+  }
+
+  // 当前时间按钮
+  const currentTimeBtn = document.getElementById('currentTimeBtn');
+  if (currentTimeBtn) {
+    currentTimeBtn.addEventListener('click', () => {
+      setCurrentTime();
+    });
+  }
+
+  // 复制时间戳按钮
+  const copyTimestampBtn = document.getElementById('copyTimestampBtn');
+  if (copyTimestampBtn) {
+    copyTimestampBtn.addEventListener('click', () => {
+      const timestampInput = document.getElementById('timestampInput');
+      if (timestampInput) {
+        copyToClipboard(timestampInput.value, copyTimestampBtn);
+      }
+    });
+  }
+
+  // 复制日期时间按钮
+  const copyDatetimeBtn = document.getElementById('copyDatetimeBtn');
+  if (copyDatetimeBtn) {
+    copyDatetimeBtn.addEventListener('click', () => {
+      const datetimeInput = document.getElementById('datetimeInput');
+      if (datetimeInput) {
+        copyToClipboard(datetimeInput.value, copyDatetimeBtn);
+      }
     });
   }
 }
@@ -549,4 +645,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 请求加载时区列表
   vscode.postMessage({ type: 'getTimezones' });
+
+  // 设置当前时间为默认值
+  setCurrentTime();
 });
