@@ -216,15 +216,60 @@ button.secondary:hover {
   color: var(--vscode-textLink-activeForeground);
 }
 
-/* 自定义格式区域 */
-.custom-format-section {
-  display: flex;
+/* 自定义格式区域 - 默认隐藏 */
+#customFormatSection {
+  display: none;
   flex-direction: column;
   gap: 8px;
   margin-top: 8px;
+  padding: 12px;
+  background-color: var(--vscode-editor-background);
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
 }
 
-/* 自定义格式输入框 - 默认隐藏 */
+/* 自定义格式输入框 */
 #customFormatInput {
-  display: none;
+  display: block;
+}
+
+/* 按钮组 */
+.button-group {
+  display: flex;
+  gap: 8px;
+}
+
+/* 小按钮样式 */
+.btn-small {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* 选择器和删除按钮容器 */
+.select-with-delete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.select-with-delete select {
+  flex: 1;
+}
+
+/* 删除格式按钮 */
+.delete-format-btn {
+  padding: 4px 8px;
+  font-size: 14px;
+  background-color: transparent;
+  color: var(--vscode-errorForeground);
+  border: 1px solid var(--vscode-errorForeground);
+  min-width: auto;
+  opacity: 0.8;
+  transition: all 0.2s;
+}
+
+.delete-format-btn:hover {
+  opacity: 1;
+  background-color: var(--vscode-inputValidation-errorBackground);
 }

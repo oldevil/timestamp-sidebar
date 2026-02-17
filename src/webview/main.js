@@ -195,6 +195,28 @@ function saveConfig() {
 }
 
 /**
+ * 更新删除按钮的显示状态
+ * 当选中自定义格式时显示删除按钮
+ */
+function updateDeleteButtonVisibility() {
+  const dateFormatSelect = document.getElementById('dateFormatSelect');
+  const deleteFormatBtn = document.getElementById('deleteFormatBtn');
+
+  if (!dateFormatSelect || !deleteFormatBtn) {
+    return;
+  }
+
+  const selectedOption = dateFormatSelect.options[dateFormatSelect.selectedIndex];
+
+  // 如果选中的是自定义格式，显示删除按钮
+  if (selectedOption && selectedOption.dataset.isCustom === 'true') {
+    deleteFormatBtn.style.display = 'block';
+  } else {
+    deleteFormatBtn.style.display = 'none';
+  }
+}
+
+/**
  * 初始化日期格式选择器
  * 加载预设格式和自定义格式
  */
@@ -228,6 +250,7 @@ function initializeDateFormatSelect() {
       const option = document.createElement('option');
       option.value = customFormat;
       option.textContent = `${customFormat} (自定义)`;
+      option.dataset.isCustom = 'true';
       dateFormatSelect.appendChild(option);
     });
   }
@@ -246,6 +269,9 @@ function initializeDateFormatSelect() {
     dateFormatSelect.value = CUSTOM_FORMAT_VALUE;
     showCustomFormatInput(currentConfig.dateTimeFormat);
   }
+
+  // 更新删除按钮的显示状态
+  updateDeleteButtonVisibility();
 }
 
 /**
@@ -284,9 +310,10 @@ function initializeTimezoneSelect() {
  * @param {string} initialValue 初始值
  */
 function showCustomFormatInput(initialValue = '') {
+  const customFormatSection = document.getElementById('customFormatSection');
   const customFormatInput = document.getElementById('customFormatInput');
-  if (customFormatInput) {
-    customFormatInput.style.display = 'block';
+  if (customFormatSection && customFormatInput) {
+    customFormatSection.style.display = 'flex';
     customFormatInput.value = initialValue;
     customFormatInput.focus();
   }
@@ -296,9 +323,10 @@ function showCustomFormatInput(initialValue = '') {
  * 隐藏自定义格式输入框
  */
 function hideCustomFormatInput() {
+  const customFormatSection = document.getElementById('customFormatSection');
   const customFormatInput = document.getElementById('customFormatInput');
-  if (customFormatInput) {
-    customFormatInput.style.display = 'none';
+  if (customFormatSection && customFormatInput) {
+    customFormatSection.style.display = 'none';
     customFormatInput.value = '';
   }
 }
@@ -334,6 +362,52 @@ function applyCustomFormat(customFormat) {
   // 重新转换当前值
   reconvertTimestamp();
 }
+
+/**
+ * 删除自定义格式
+ * @param {string} formatToDelete 要删除的格式字符串
+ */
+function deleteCustomFormat(formatToDelete) {
+  if (!formatToDelete) {
+    return;
+  }
+
+  // 从自定义格式列表中移除
+  const index = currentConfig.customFormats.indexOf(formatToDelete);
+  if (index > -1) {
+    currentConfig.customFormats.splice(index, 1);
+  }
+
+  // 如果当前使用的格式被删除，切换到默认格式
+  if (currentConfig.dateTimeFormat === formatToDelete) {
+    currentConfig.dateTimeFormat = PRESET_FORMATS[0].format;
+  }
+
+  // 保存配置
+  saveConfig();
+
+  // 重新初始化选择器
+  initializeDateFormatSelect();
+
+  // 重新转换当前值
+  reconvertTimestamp();
+}
+
+/**
+ * 取消自定义格式输入
+ */
+function cancelCustomFormat() {
+  const dateFormatSelect = document.getElementById('dateFormatSelect');
+
+  // 恢复到当前配置的格式
+  if (dateFormatSelect) {
+    dateFormatSelect.value = currentConfig.dateTimeFormat;
+  }
+
+  // 隐藏自定义格式输入框
+  hideCustomFormatInput();
+}
+
 
 /**
  * 设置当前时间
@@ -434,12 +508,24 @@ function initializeEventListeners() {
       } else {
         // 使用选中的格式
         currentConfig.dateTimeFormat = selectedValue;
-        // 保存配置
         saveConfig();
-        // 隐藏自定义格式输入框
         hideCustomFormatInput();
-        // 格式变化时重新转换当前值
         reconvertTimestamp();
+      }
+
+      // 更新删除按钮的显示状态
+      updateDeleteButtonVisibility();
+    });
+  }
+
+  // 删除格式按钮
+  const deleteFormatBtn = document.getElementById('deleteFormatBtn');
+  if (deleteFormatBtn) {
+    deleteFormatBtn.addEventListener('click', () => {
+      const dateFormatSelect = document.getElementById('dateFormatSelect');
+      if (dateFormatSelect) {
+        const selectedValue = dateFormatSelect.value;
+        deleteCustomFormat(selectedValue);
       }
     });
   }
@@ -447,23 +533,39 @@ function initializeEventListeners() {
   // 自定义格式输入框
   const customFormatInput = document.getElementById('customFormatInput');
   if (customFormatInput) {
-    // 按下 Enter 键应用自定义格式
+    // 按下 Enter 键保存自定义格式
     customFormatInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
+        e.preventDefault();
         applyCustomFormat(e.target.value);
       }
     });
 
-    // 失去焦点时应用自定义格式
-    customFormatInput.addEventListener('blur', (e) => {
-      const value = e.target.value.trim();
-      if (value) {
-        applyCustomFormat(value);
-      } else {
-        // 如果为空，恢复到之前的格式
-        hideCustomFormatInput();
-        initializeDateFormatSelect();
+    // 按下 Escape 键取消
+    customFormatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelCustomFormat();
       }
+    });
+  }
+
+  // 保存自定义格式按钮
+  const saveCustomFormatBtn = document.getElementById('saveCustomFormatBtn');
+  if (saveCustomFormatBtn) {
+    saveCustomFormatBtn.addEventListener('click', () => {
+      const customFormatInput = document.getElementById('customFormatInput');
+      if (customFormatInput) {
+        applyCustomFormat(customFormatInput.value);
+      }
+    });
+  }
+
+  // 取消自定义格式按钮
+  const cancelCustomFormatBtn = document.getElementById('cancelCustomFormatBtn');
+  if (cancelCustomFormatBtn) {
+    cancelCustomFormatBtn.addEventListener('click', () => {
+      cancelCustomFormat();
     });
   }
 

@@ -254,14 +254,6 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
 </head>
 <body>
   <div class="container">
-    <!-- 标题区域 -->
-    <header class="header">
-      <span>⏰</span>
-      <span>Timestamp Sidebar</span>
-    </header>
-
-    <div class="divider"></div>
-
     <!-- 当前时间按钮 -->
     <section class="section">
       <button id="currentTimeBtn" class="secondary">当前时间</button>
@@ -303,17 +295,24 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         <label class="section-label" for="dateFormatSelect">日期时间格式</label>
         <a href="https://day.js.org/docs/en/display/format" target="_blank" class="help-link" title="查看格式化帮助">❓</a>
       </div>
-      <select id="dateFormatSelect">
-        <!-- 预设格式将通过 JavaScript 动态加载 -->
-      </select>
-      <div class="custom-format-section">
-        <label class="section-label" for="customFormatInput">自定义格式</label>
+      <div class="select-with-delete">
+        <select id="dateFormatSelect">
+          <!-- 预设格式将通过 JavaScript 动态加载 -->
+        </select>
+        <button id="deleteFormatBtn" class="delete-format-btn" title="删除此自定义格式" style="display: none;">🗑️</button>
+      </div>
+      <!-- 自定义格式输入区域 - 默认隐藏 -->
+      <div id="customFormatSection" class="custom-format-section">
         <input
           type="text"
           id="customFormatInput"
-          placeholder="输入自定义格式..."
+          placeholder="输入自定义格式，例如：YYYY/MM/DD HH:mm"
           autocomplete="off"
         />
+        <div class="button-group">
+          <button id="saveCustomFormatBtn" class="btn-small">保存</button>
+          <button id="cancelCustomFormatBtn" class="btn-small secondary">取消</button>
+        </div>
       </div>
     </section>
 
