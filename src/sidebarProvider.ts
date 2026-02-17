@@ -348,7 +348,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
     <section class="section">
       <div class="format-header">
         <label class="section-label" for="dateFormatSelect">日期时间格式</label>
-        <a href="https://day.js.org/docs/en/display/format" target="_blank" class="help-link" title="查看格式化帮助">❓</a>
+        <a href="https://day.js.org/docs/en/display/format" target="_blank" class="help-link" title="查看格式化帮助">?</a>
       </div>
       <div class="select-with-delete">
         <select id="dateFormatSelect">
