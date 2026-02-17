@@ -669,6 +669,9 @@ window.addEventListener('message', (event) => {
         format13Btn?.classList.add('active');
         format10Btn?.classList.remove('active');
       }
+
+      // 配置加载完成后，设置当前时间
+      setCurrentTime();
       break;
     }
 
@@ -748,8 +751,7 @@ function initialize() {
   // 请求加载时区列表
   vscode.postMessage({ type: 'getTimezones' });
 
-  // 设置当前时间为默认值
-  setCurrentTime();
+  // 注意：setCurrentTime() 现在在配置加载完成后调用（见 configLoaded 消息处理）
 }
 
 // 检查 DOM 是否已经加载完成
