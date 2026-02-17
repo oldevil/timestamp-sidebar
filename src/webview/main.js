@@ -909,7 +909,7 @@ function showCopyFeedback(button) {
   // 保存原始文本
   const originalText = button.textContent;
 
-  // 更改按钮文本为勾号
+  // 更改按钮文本为成功提示
   button.textContent = '✓';
   button.classList.add('copied');
 

@@ -316,13 +316,6 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
 </head>
 <body>
   <div class="container">
-    <!-- 当前时间按钮 -->
-    <section class="section">
-      <button id="currentTimeBtn" class="secondary">当前时间</button>
-    </section>
-
-    <div class="divider"></div>
-
     <!-- 时间戳格式切换 -->
     <section class="section">
       <label class="section-label">时间戳格式</label>
@@ -344,7 +337,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
             autocomplete="off"
           />
         </div>
-        <button id="copyTimestampBtn" class="copy-btn" title="复制时间戳">📋</button>
+        <button id="copyTimestampBtn" class="copy-btn secondary" title="复制时间戳">复制</button>
       </div>
       <div id="timestampError" class="error-message"></div>
     </section>
@@ -435,7 +428,8 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
             </div>
           </div>
         </div>
-        <button id="copyDatetimeBtn" class="copy-btn" title="复制日期时间">📋</button>
+        <button id="currentTimeBtn" class="current-time-btn secondary" title="重置为当前时间">当前</button>
+        <button id="copyDatetimeBtn" class="copy-btn secondary" title="复制日期时间">复制</button>
       </div>
       <div id="datetimeError" class="error-message"></div>
     </section>
@@ -460,4 +454,3 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
     return text;
   }
 }
-

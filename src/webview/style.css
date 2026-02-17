@@ -137,11 +137,18 @@ button.secondary:hover {
   background-color: var(--vscode-button-secondaryHoverBackground);
 }
 
-/* 复制按钮样式 */
+/* 当前时间按钮和复制按钮样式（保持一致） */
+.current-time-btn,
 .copy-btn {
-  min-width: 32px;
-  padding: 6px 8px;
-  font-size: 14px;
+  width: 40px;
+  min-width: 40px;
+  flex: 0 0 40px;
+  height: 34px;
+  padding: 0 8px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* 复制按钮成功状态 */
