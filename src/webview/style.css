@@ -186,6 +186,7 @@ button.secondary:hover {
   font-size: 11px;
   color: var(--vscode-errorForeground);
   margin-top: 4px;
+  min-height: 0;
   display: none;
 }
 

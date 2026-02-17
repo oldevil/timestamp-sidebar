@@ -281,10 +281,10 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
             placeholder="输入时间戳..."
             autocomplete="off"
           />
-          <div id="timestampError" class="error-message"></div>
         </div>
         <button id="copyTimestampBtn" class="copy-btn" title="复制时间戳">📋</button>
       </div>
+      <div id="timestampError" class="error-message"></div>
     </section>
 
     <div class="divider"></div>
@@ -335,10 +335,10 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
             placeholder="输入日期时间..."
             autocomplete="off"
           />
-          <div id="datetimeError" class="error-message"></div>
         </div>
         <button id="copyDatetimeBtn" class="copy-btn" title="复制日期时间">📋</button>
       </div>
+      <div id="datetimeError" class="error-message"></div>
     </section>
   </div>
 
