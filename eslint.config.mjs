@@ -29,6 +29,27 @@ export default [
       'eqeqeq': 'warn',
       'no-throw-literal': 'warn',
       'semi': 'off',
+      'no-unused-vars': ['warn', { 'argsIgnorePattern': '^_' }],
+    },
+  },
+  {
+    files: ['src/webview/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: 'script',
+      globals: {
+        // Browser globals
+        window: 'readonly',
+        document: 'readonly',
+        console: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        // VSCode webview API
+        acquireVsCodeApi: 'readonly',
+      },
+    },
+    rules: {
+      'no-unused-vars': ['warn', { 'argsIgnorePattern': '^_' }],
     },
   },
   prettier,

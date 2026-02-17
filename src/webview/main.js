@@ -545,7 +545,7 @@ window.addEventListener('message', (event) => {
   const message = event.data;
 
   switch (message.type) {
-    case 'configLoaded':
+    case 'configLoaded': {
       // 加载配置
       currentConfig = message.config;
 
@@ -553,12 +553,12 @@ window.addEventListener('message', (event) => {
       initializeDateFormatSelect();
 
       // 更新其他 UI
-      const timezoneSelect = document.getElementById('timezoneSelect');
+      const timezoneSelectEl = document.getElementById('timezoneSelect');
       const format10Btn = document.getElementById('format10Btn');
       const format13Btn = document.getElementById('format13Btn');
 
-      if (timezoneSelect) {
-        timezoneSelect.value = currentConfig.timezone;
+      if (timezoneSelectEl) {
+        timezoneSelectEl.value = currentConfig.timezone;
       }
       if (currentConfig.timestampFormat === '10') {
         format10Btn?.classList.add('active');
@@ -568,8 +568,9 @@ window.addEventListener('message', (event) => {
         format10Btn?.classList.remove('active');
       }
       break;
+    }
 
-    case 'timezonesLoaded':
+    case 'timezonesLoaded': {
       // 加载时区列表
       timezones = message.timezones;
       // 初始化时区选择器
@@ -580,6 +581,7 @@ window.addEventListener('message', (event) => {
         timezoneSelect.value = currentConfig.timezone;
       }
       break;
+    }
 
     case 'timestampConverted':
       // 时间戳转换成功
@@ -623,12 +625,10 @@ window.addEventListener('message', (event) => {
 
     case 'copySuccess':
       // 复制成功反馈（任务 3.6 实现）
-      console.log('Copy success');
       break;
 
     case 'copyFailed':
       // 复制失败反馈（任务 3.6 实现）
-      console.error('Copy failed:', message.error);
       break;
   }
 });
@@ -636,7 +636,7 @@ window.addEventListener('message', (event) => {
 /**
  * 页面加载完成后初始化
  */
-window.addEventListener('DOMContentLoaded', () => {
+function initialize() {
   // 初始化事件监听器
   initializeEventListeners();
 
@@ -648,4 +648,13 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 设置当前时间为默认值
   setCurrentTime();
-});
+}
+
+// 检查 DOM 是否已经加载完成
+if (document.readyState === 'loading') {
+  // DOM 还在加载中，等待 DOMContentLoaded 事件
+  document.addEventListener('DOMContentLoaded', initialize);
+} else {
+  // DOM 已经加载完成，直接初始化
+  initialize();
+}

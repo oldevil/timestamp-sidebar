@@ -33,7 +33,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
    */
   public resolveWebviewView(
     webviewView: vscode.WebviewView,
-    context: vscode.WebviewViewResolveContext,
+    _context: vscode.WebviewViewResolveContext,
     _token: vscode.CancellationToken
   ) {
     const startTime = Date.now();
@@ -76,7 +76,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
    */
   private _handleMessage(message: WebviewMessage) {
     switch (message.type) {
-      case 'getConfig':
+      case 'getConfig': {
         // 读取配置并发送到 Webview
         const config = this._configStorage.getConfig();
         this._sendMessage({
@@ -84,6 +84,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
           config: config,
         });
         break;
+      }
 
       case 'getTimezones':
         // 发送时区列表到 Webview
@@ -232,12 +233,12 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
   private _getHtmlForWebview(webview: vscode.Webview): string {
     const nonce = this._getNonce();
 
-    // 获取 CSS 文件的 URI
+    // 获取 CSS 文件的 URI - 使用 vscode.Uri.file 来确保路径正确
     const styleUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this._extensionUri, 'src', 'webview', 'style.css')
     );
 
-    // 获取 JS 文件的 URI
+    // 获取 JS 文件的 URI - 使用 vscode.Uri.file 来确保路径正确
     const scriptUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this._extensionUri, 'src', 'webview', 'main.js')
     );
