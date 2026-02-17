@@ -1,6 +1,6 @@
 {
   "name": "timestamp-sidebar",
-  "displayName": "Timestamp Sidebar",
+  "displayName": "时间戳转换",
   "description": "A VSCode extension that provides timestamp and datetime conversion in the sidebar",
   "version": "1.0.0",
   "publisher": "your-publisher-name",
@@ -28,7 +28,7 @@
       "activitybar": [
         {
           "id": "timestamp-sidebar-container",
-          "title": "Timestamp Sidebar",
+          "title": "时间戳转换",
           "icon": "resources/icon.svg"
         }
       ]
@@ -37,7 +37,7 @@
       "timestamp-sidebar-container": [
         {
           "id": "timestamp-sidebar",
-          "name": "Timestamp Converter",
+          "name": "时间戳转换",
           "type": "webview"
         }
       ]
