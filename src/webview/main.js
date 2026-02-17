@@ -880,9 +880,8 @@ function setCurrentTime() {
 /**
  * 复制文本到剪贴板
  * @param {string} text 要复制的文本
- * @param {HTMLElement} button 复制按钮元素
  */
-function copyToClipboard(text, button) {
+function copyToClipboard(text) {
   if (!text || text.trim() === '') {
     return;
   }
@@ -892,32 +891,6 @@ function copyToClipboard(text, button) {
     type: 'copyToClipboard',
     text: text.trim()
   });
-
-  // 显示复制反馈
-  showCopyFeedback(button);
-}
-
-/**
- * 显示复制成功反馈
- * @param {HTMLElement} button 复制按钮元素
- */
-function showCopyFeedback(button) {
-  if (!button) {
-    return;
-  }
-
-  // 保存原始文本
-  const originalText = button.textContent;
-
-  // 更改按钮文本为成功提示
-  button.textContent = '✓';
-  button.classList.add('copied');
-
-  // 1秒后恢复原始状态
-  setTimeout(() => {
-    button.textContent = originalText;
-    button.classList.remove('copied');
-  }, 1000);
 }
 
 
@@ -1077,7 +1050,7 @@ function initializeEventListeners() {
     copyTimestampBtn.addEventListener('click', () => {
       const timestampInput = document.getElementById('timestampInput');
       if (timestampInput) {
-        copyToClipboard(timestampInput.value, copyTimestampBtn);
+        copyToClipboard(timestampInput.value);
       }
     });
   }
@@ -1088,7 +1061,7 @@ function initializeEventListeners() {
     copyDatetimeBtn.addEventListener('click', () => {
       const datetimeInput = document.getElementById('datetimeInput');
       if (datetimeInput) {
-        copyToClipboard(datetimeInput.value, copyDatetimeBtn);
+        copyToClipboard(datetimeInput.value);
       }
     });
   }
