@@ -328,6 +328,8 @@ function hideCustomFormatInput() {
   if (customFormatSection && customFormatInput) {
     customFormatSection.style.display = 'none';
     customFormatInput.value = '';
+    // 清除错误提示
+    clearError('customFormatInput', 'customFormatError');
   }
 }
 
@@ -342,12 +344,27 @@ function applyCustomFormat(customFormat) {
 
   const trimmedFormat = customFormat.trim();
 
+  // 验证格式是否有效 - 发送验证请求到 Extension
+  vscode.postMessage({
+    type: 'validateFormat',
+    format: trimmedFormat
+  });
+
+  // 注意：实际的应用逻辑会在收到验证结果后执行
+  // 见 window.addEventListener('message') 中的 'formatValidated' 处理
+}
+
+/**
+ * 实际应用自定义格式（在验证通过后调用）
+ * @param {string} customFormat 自定义格式字符串
+ */
+function doApplyCustomFormat(customFormat) {
   // 更新配置
-  currentConfig.dateTimeFormat = trimmedFormat;
+  currentConfig.dateTimeFormat = customFormat;
 
   // 添加到自定义格式列表（如果不存在）
-  if (!currentConfig.customFormats.includes(trimmedFormat)) {
-    currentConfig.customFormats.push(trimmedFormat);
+  if (!currentConfig.customFormats.includes(customFormat)) {
+    currentConfig.customFormats.push(customFormat);
   }
 
   // 保存配置
@@ -358,6 +375,9 @@ function applyCustomFormat(customFormat) {
 
   // 隐藏自定义格式输入框
   hideCustomFormatInput();
+
+  // 清除日期时间输入框的错误状态
+  clearError('datetimeInput', 'datetimeError');
 
   // 重新转换当前值
   reconvertTimestamp();
@@ -388,6 +408,9 @@ function deleteCustomFormat(formatToDelete) {
 
   // 重新初始化选择器
   initializeDateFormatSelect();
+
+  // 清除日期时间输入框的错误状态
+  clearError('datetimeInput', 'datetimeError');
 
   // 重新转换当前值
   reconvertTimestamp();
@@ -510,6 +533,8 @@ function initializeEventListeners() {
         currentConfig.dateTimeFormat = selectedValue;
         saveConfig();
         hideCustomFormatInput();
+        // 清除日期时间输入框的错误状态
+        clearError('datetimeInput', 'datetimeError');
         reconvertTimestamp();
       }
 
@@ -726,6 +751,18 @@ window.addEventListener('message', (event) => {
       }
       // 重置标志
       isUpdatingFromDatetime = false;
+      break;
+
+    case 'formatValidated':
+      // 格式验证结果
+      if (message.success) {
+        // 格式有效，清除错误并应用自定义格式
+        clearError('customFormatInput', 'customFormatError');
+        doApplyCustomFormat(message.format);
+      } else {
+        // 格式无效，显示错误提示
+        showError('customFormatInput', 'customFormatError', message.error || '请输入有效的日期时间格式');
+      }
       break;
 
     case 'copySuccess':

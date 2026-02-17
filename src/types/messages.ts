@@ -30,6 +30,7 @@ export type WebviewMessage =
   | { type: 'getTimezones' }
   | { type: 'saveConfig'; config: UserConfig }
   | { type: 'copyToClipboard'; text: string }
+  | { type: 'validateFormat'; format: string }
   | {
       type: 'convertTimestamp';
       timestamp: string;
@@ -53,5 +54,6 @@ export type ExtensionMessage =
   | { type: 'timezonesLoaded'; timezones: TimezoneInfo[] }
   | { type: 'copySuccess' }
   | { type: 'copyFailed'; error: string }
+  | { type: 'formatValidated'; success: boolean; format?: string; error?: string }
   | { type: 'timestampConverted'; success: boolean; datetime?: string; error?: string }
   | { type: 'datetimeConverted'; success: boolean; timestamp?: string; error?: string };

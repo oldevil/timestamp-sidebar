@@ -121,6 +121,68 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         );
         break;
 
+      case 'validateFormat':
+        // 验证日期时间格式
+        try {
+          const testFormat = message.format;
+
+          // 检查格式是否为空或只包含空白字符
+          if (!testFormat || testFormat.trim() === '') {
+            this._sendMessage({
+              type: 'formatValidated',
+              success: false,
+              error: '格式不能为空',
+            });
+            return;
+          }
+
+          // 检查格式是否包含有效的 dayjs 格式化标记
+          // dayjs 支持的格式标记：YYYY, YY, MM, M, DD, D, HH, H, hh, h, mm, m, ss, s, SSS, A, a, Z, ZZ 等
+          const validTokens = /[YMDHhmsaAZzSQWwXx]/;
+          if (!validTokens.test(testFormat)) {
+            this._sendMessage({
+              type: 'formatValidated',
+              success: false,
+              error: '格式必须包含有效的日期时间标记（如 YYYY, MM, DD, HH, mm, ss 等）',
+            });
+            return;
+          }
+
+          // 使用测试时间戳验证格式是否能正常工作
+          const testTimestamp = '1609459200'; // 2021-01-01 00:00:00 UTC
+          const formatted = TimeConverter.timestampToDateTime(
+            testTimestamp,
+            testFormat,
+            'UTC'
+          );
+
+          // 验证格式化结果是否合理（不应该和格式字符串完全相同）
+          // 如果格式无效，dayjs 可能会直接返回格式字符串本身
+          if (formatted === testFormat) {
+            this._sendMessage({
+              type: 'formatValidated',
+              success: false,
+              error: '格式无效，请使用有效的 dayjs 格式标记',
+            });
+            return;
+          }
+
+          // 格式有效
+          this._sendMessage({
+            type: 'formatValidated',
+            success: true,
+            format: message.format,
+          });
+        } catch (error) {
+          // 格式无效
+          this._sendMessage({
+            type: 'formatValidated',
+            success: false,
+            error: error instanceof Error ? error.message : '格式无效',
+          });
+        }
+        break;
+
       case 'convertTimestamp':
         // 时间戳转日期时间
         try {
@@ -309,6 +371,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
           placeholder="输入自定义格式，例如：YYYY/MM/DD HH:mm"
           autocomplete="off"
         />
+        <div id="customFormatError" class="error-message"></div>
         <div class="button-group">
           <button id="saveCustomFormatBtn" class="btn-small">保存</button>
           <button id="cancelCustomFormatBtn" class="btn-small secondary">取消</button>
